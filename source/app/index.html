@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gym Manager</title>
+<meta name="claude:search" content="A simple gym management app demo: member records with photos, monthly fees with part payments and balances, unpaid list, fee sheet, attendance, automatic WhatsApp-style fee reminders and late fees, printed receipts and trainer salary slips. Sidebar layout in the gym's brand colours. Also called gym software, fitness club manager or membership and fee tracker.">
+<script>
+/*BRAND_START*/
+window.BRAND = {id:"demo", name:"Your Gym", tagline:"Fitness Club", color:"#e4572e", side:"#1c1917", logo:"", phone:"0300 0000000", address:"North Karachi, Karachi"};
+/*BRAND_END*/
+</script>
+<style>
+:root,:root[data-theme=light]{color-scheme:light;--bg:#f2f2f7;--card:#ffffff;--card-hi:#ffffff;--card-2:#f2f2f7;--line:rgba(60,60,67,.14);--ink:#000;--muted:#6b6b70;--c:var(--brand-l);--on-c:var(--on-l);--c2:color-mix(in srgb,var(--c) 45%,var(--card));--track:rgba(120,120,128,.14);--glow:transparent;--ok:#248a3d;--warn:#b25000;--bad:#d70015;--shadow:0 1px 2px rgba(0,0,0,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--card-hi:#1c1c1e;--card-2:#2c2c2e;--line:rgba(84,84,88,.6);--ink:#fff;--muted:#98989f;--c:var(--brand-d);--on-c:var(--on-d);--track:rgba(120,120,128,.24);--ok:#30d158;--warn:#ff9f0a;--bad:#ff453a;--shadow:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.v,.tile .v,.stat .v,.ringc b,td.num,.mini3 b,.legend div,.big{font-variant-numeric:tabular-nums}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.app.mini{grid-template-columns:76px minmax(0,1fr)}
+.app.mini aside .brand div,.app.mini nav .lb,.app.mini .streak,.app.mini nav .n,.app.mini .who .lb{display:none}
+aside{background:var(--card);padding:20px 12px 16px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center;margin:0 6px 20px}
+.logo{width:52px;height:52px;border-radius:14px;background:#fff;color:#111;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.brand b{display:block;font-size:15px;line-height:1.2;font-weight:600}.brand small{color:var(--muted);font-size:12px}
+nav button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:10px;color:var(--ink);font-size:14px;transition:background .15s}
+nav button svg{color:var(--muted)}
+nav button:hover{background:var(--card-2)}
+nav button.on{background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c);font-weight:600}nav button.on svg{color:var(--c)}
+nav button:focus-visible{outline:2px solid var(--c)}
+nav .n{margin-left:auto;background:var(--card-2);color:var(--muted);border-radius:20px;padding:0 8px;font-size:12px;font-weight:600}
+nav button.on .n{background:var(--c);color:var(--on-c)}
+.streak{margin-top:auto;background:var(--card-2);border-radius:14px;padding:12px 14px}
+.streak .big{font-size:22px;font-weight:700}.streak .big small{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+.dots{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:10px;color:var(--muted);margin-top:6px}
+.dots i{display:block;width:7px;height:7px;border-radius:50%;background:var(--track);margin:3px auto 0}.dots i.y{background:var(--c)}
+.who{padding:12px 6px 0;font-size:12px;color:var(--muted)}
+.who button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;color:var(--bad);padding:6px 4px;font-size:13px}
+.topbar{display:flex;align-items:center;gap:8px;padding:16px 32px 0;max-width:1320px}
+.ib{border:0;background:transparent;color:var(--muted);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;position:relative;transition:background .15s}
+.ib:hover{background:var(--card);color:var(--ink)}.ib:focus-visible{outline:2px solid var(--c)}
+.ib .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--bad);border:2px solid var(--bg)}
+.tsearch{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;width:min(300px,40vw);color:var(--muted)}
+.tsearch input{border:0;background:transparent;min-height:40px;padding:0;font-size:14px}.tsearch input:focus{outline:0}
+.me{width:38px;height:38px;border-radius:50%;background:var(--c);color:var(--on-c);display:grid;place-items:center;font-weight:600;font-size:14px}
+main{padding:16px 32px 32px;max-width:1320px;width:100%}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:34px;margin:0;line-height:1.1;font-weight:700;letter-spacing:-.02em}h2{font-size:17px;margin:0 0 16px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.stat .v{font-size:28px;font-weight:700;line-height:1.1;margin-top:6px;letter-spacing:-.02em}
+.stat .l{color:var(--muted);font-size:13px}
+.stat.hl{background:var(--c);color:var(--on-c);border-color:transparent}.stat.hl .l{color:inherit;opacity:.8}
+.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.btn{border:0;background:var(--c);color:var(--on-c);border-radius:12px;padding:9px 16px;cursor:pointer;font-weight:600;min-height:40px;display:inline-flex;align-items:center;gap:6px;justify-content:center;transition:opacity .15s;font-size:14px}
+.btn:active{opacity:.7}
+.btn.ghost{background:var(--card-2);color:var(--ink);border:0}
+.btn.sm{padding:4px 12px;min-height:32px;font-size:13px;border-radius:10px}
+.btn.red{background:var(--card-2);color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn svg{width:16px;height:16px}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+input,select,textarea{border:1px solid transparent;border-radius:12px;padding:10px 12px;background:var(--card-2);min-height:42px;width:100%;font-size:15px;color:var(--ink)}
+input:focus,select:focus{border-color:var(--c);outline:0;background:var(--card)}
+select option{background:var(--card);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:12px}
+label input,label select{margin-top:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--card-2)}
+td.num,th.num{text-align:right;white-space:nowrap}
+.void td{color:var(--muted);text-decoration:line-through}.void td:last-child{text-decoration:none}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-ok{background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}.p-warn{background:color-mix(in srgb,var(--warn) 13%,transparent);color:var(--warn)}.p-bad{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}.p-mute{background:var(--card-2);color:var(--muted)}
+.av{width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--c);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.mem{display:flex;gap:12px;align-items:center}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:var(--c)}
+.msg{white-space:pre-wrap;background:var(--card-2);border-radius:4px 14px 14px 14px;padding:10px 12px;font-size:14px;margin-top:6px}
+.bar{height:6px;background:var(--track);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:11px;color:var(--muted)}
+.chart span{width:min(26px,70%);background:var(--c2);border-radius:8px;min-height:6px}
+.chart div.now span{background:var(--c)}
+.switch{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);margin:0}
+.switch:last-child{border-bottom:0}
+.switch input{appearance:none;-webkit-appearance:none;width:46px;height:28px;min-height:0;padding:0;border-radius:20px;background:var(--track);position:relative;flex:none;cursor:pointer;transition:background .15s;border:0}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .15s}
+.switch input:checked{background:var(--c)}.switch input:checked::after{transform:translateX(18px)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;place-items:center;padding:16px;z-index:9}
+.modal.open{display:grid}
+.box{background:var(--card);border-radius:20px;padding:24px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);font-weight:500;padding:10px 18px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.big{font-size:22px;text-align:center;letter-spacing:1px}
+.slip{border:1px solid #e5e5ea;border-radius:16px;padding:20px;background:#fff;color:#111;--muted:#6b6b70;--line:#e5e5ea}
+.slip .rh{display:flex;gap:12px;align-items:center;border-bottom:2px solid var(--brand-l);padding-bottom:12px;margin-bottom:12px}
+.slip .rh .logo{width:60px;height:60px}
+.slip table td{border:0;padding:5px 0}.slip td:last-child{text-align:right;font-weight:600}
+.slip .tot{font-size:24px;font-weight:700;color:var(--brand-l)}
+.slip input{background:#f2f2f7;color:#111}
+.stamp{display:inline-block;border:2px solid #d70015;color:#d70015;font-weight:800;padding:2px 10px;border-radius:6px;transform:rotate(-6deg)}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.demo{font-size:12px;color:var(--muted);margin-top:20px}
+.mtabs{display:none}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pack{border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;background:var(--card);text-align:left;color:var(--ink)}
+.pack.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.pack b{display:block;font-size:17px}
+.att{font-size:11px;border-collapse:separate;border-spacing:2px}
+.att th,.att td{padding:2px;border:0;text-align:center;min-width:20px}
+.att td.name{text-align:left;white-space:nowrap;padding-right:8px;font-size:12px}
+.att .y{background:var(--c);color:var(--on-c);border-radius:5px}
+.att .n0{background:var(--card-2);border-radius:5px}
+.login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:16px;z-index:30}
+.login[hidden]{display:none}
+.login .box{width:min(400px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.12)}
+.login .logo{width:120px;height:120px;margin:0 auto 16px;border-radius:28px;font-size:36px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0;background:var(--card-2);padding:3px;border-radius:12px}
+.seg button{border:0;background:transparent;border-radius:10px;padding:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lock{font-size:12px;color:var(--muted)}
+.dgrid{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.span2{grid-column:span 2}
+.hero{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.hero .hlogo{width:72px;height:72px;border-radius:18px}
+.hero h1{font-size:34px;margin:6px 0 4px}
+.hero p{color:var(--muted);margin:0;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{padding:14px;border-radius:14px;background:var(--card-2)}
+.tile .v{font-size:26px;font-weight:700;margin-top:2px;letter-spacing:-.02em}.tile .v small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+.tile .g{color:var(--muted);font-size:12px}
+.ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);margin-bottom:8px}
+.ic svg{width:16px;height:16px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.chead h2{margin:0;display:flex;gap:10px;align-items:center}
+.dd{display:inline-flex;gap:6px;align-items:center;background:var(--card-2);border-radius:8px;padding:3px 10px;font-size:12px;color:var(--muted)}
+.dd svg{width:14px;height:14px}
+.ringw{position:relative;width:160px;height:160px;margin:4px auto 12px}
+.ringw svg{width:100%;height:100%}
+.ringc{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ringc b{font-size:30px;font-weight:700;display:block;line-height:1;letter-spacing:-.02em}.ringc small{color:var(--muted);font-size:12px}
+.mini3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;border-top:1px solid var(--line);padding-top:12px}
+.mini3 .ic{display:none}.mini3 b{font-size:17px}.mini3 small{color:var(--muted);font-size:12px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.legend div{font-size:17px;font-weight:600}.legend small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.lchart{width:100%;height:auto;display:block}
+.vlink{all:unset;cursor:pointer;font-size:14px;color:var(--c);font-weight:500}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.banner b.k{font-size:17px;font-weight:600}
+@media(max-width:1100px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-column:span 2}}
+@media(max-width:860px){.app,.app.mini{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;align-items:center;padding:12px 16px;border:0;border-bottom:1px solid var(--line)}aside nav,.who,.streak{display:none}.brand{margin:0}.mtabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--bg);position:sticky;top:0;z-index:5}.mtabs button{flex:none;border:0;background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;min-height:36px}.mtabs button.on{background:var(--c);color:var(--on-c)}main{padding:16px}.topbar{padding:10px 16px 0}h1{font-size:28px}.two,.f2,.packs,.dgrid{grid-template-columns:1fr}.span2,.hero{grid-column:auto}.hide-s{display:none}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{body{background:#fff;color:#111}aside,.mtabs,main,.toast,.login,.topbar{display:none!important}.modal{position:static;display:block!important;background:none;padding:0}.box{width:100%;max-height:none;padding:0;box-shadow:none;background:#fff;color:#111}.noprint{display:none!important}body.printpage main{display:block!important;padding:0}body.printpage .modal{display:none!important}body.printpage .card{background:#fff;color:#111;box-shadow:none;border-color:#ddd}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#splash{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 90% at 50% 40%,#0c1326 0%,#03050b 55%,#000 100%);display:grid;place-items:center;overflow:hidden;color:#fff;cursor:default;transition:opacity .6s ease}
+#splash canvas{position:absolute;inset:0;width:100%;height:100%}
+#splash .glow{position:absolute;width:60vmin;height:60vmin;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--brand-d) 45%,transparent),transparent 65%);filter:blur(30px);opacity:.55;animation:sp-breathe 3s ease-in-out infinite}
+.sp-core{position:relative;text-align:center;display:grid;justify-items:center;gap:14px;transition:transform .8s cubic-bezier(.7,0,.84,0),opacity .7s ease,filter .7s ease}
+.sp-logo{width:132px;height:132px;border-radius:32px;background:#fff;overflow:hidden;display:grid;place-items:center;color:#111;font-weight:800;font-size:40px;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 20px 60px rgba(0,0,0,.6),0 0 80px color-mix(in srgb,var(--brand-d) 55%,transparent);animation:sp-in 1s cubic-bezier(.16,1,.3,1) both}
+.sp-logo img{width:100%;height:100%;object-fit:contain}
+.sp-name{font-size:24px;font-weight:600;letter-spacing:.01em;animation:sp-up .9s .25s cubic-bezier(.16,1,.3,1) both}
+.sp-tag{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:-8px;animation:sp-up .9s .35s cubic-bezier(.16,1,.3,1) both}
+.sp-bar{width:240px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:18px;animation:sp-up .9s .45s cubic-bezier(.16,1,.3,1) both}
+.sp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand-d),#fff);box-shadow:0 0 12px var(--brand-d);transition:width .35s cubic-bezier(.4,0,.2,1)}
+.sp-step{font-size:12px;color:rgba(255,255,255,.6);min-height:18px;font-variant-numeric:tabular-nums;animation:sp-up .9s .5s cubic-bezier(.16,1,.3,1) both}
+.sp-foot{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.24em;color:rgba(255,255,255,.35);text-transform:uppercase}
+#splash.launch .sp-core{transform:scale(2.4);opacity:0;filter:blur(10px)}
+#splash.launch .sp-foot{opacity:0;transition:opacity .4s}
+#splash.flash::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.9),transparent 60%);animation:sp-flash .7s ease-out forwards}
+#splash.gone{opacity:0;pointer-events:none}
+body.enter .app,body.enter .login .box{animation:app-enter 1s cubic-bezier(.16,1,.3,1) both}
+@keyframes sp-in{from{opacity:0;transform:scale(.6) translateY(10px);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+@keyframes sp-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sp-breathe{50%{transform:scale(1.12);opacity:.75}}
+@keyframes sp-flash{from{opacity:0}25%{opacity:1}to{opacity:0}}
+@keyframes app-enter{from{opacity:0;transform:scale(.965);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){#splash *,body.enter *{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="appw">
+  <aside>
+    <div class="brand"><div class="logo" id="logo"></div><div><b id="bname"></b><small id="btag"></small></div></div>
+    <nav id="nav"></nav>
+    <div class="streak" id="streak"></div>
+    <div class="who" id="who"></div>
+  </aside>
+  <div>
+    <div class="topbar noprint"><button class="ib" data-act="side" aria-label="Show or hide menu" id="sidebtn"></button><label class="tsearch" style="margin-bottom:0"><span id="sicon"></span><input id="gsearch" placeholder="Search members…" aria-label="Search members"></label><button class="ib" data-act="theme" id="themebtn" aria-label="Switch light or dark mode"></button><button class="ib" data-go="auto" id="bellbtn" aria-label="WhatsApp messages"></button><div class="me" id="me"></div></div>
+    <div class="mtabs" id="mtabs"></div>
+    <main id="view"></main>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+<div class="login" id="login" hidden></div>
+<div class="toast" id="toast"></div>
+<div id="splash" aria-label="Loading"><canvas id="stars"></canvas><div class="glow"></div><div class="sp-core"><div class="sp-logo" id="splogo"></div><div class="sp-name" id="spname"></div><div class="sp-tag">Gym Manager</div><div class="sp-bar"><i id="spbar"></i></div><div class="sp-step" id="spstep">Starting</div></div><div class="sp-foot">Splinx Studio</div></div>
+
+<script>
+{
+const B = window.BRAND;
+const KEY = 'gymdemo_' + B.id;
+const root = document.documentElement.style;
+{
+  const hx = /^#[0-9a-f]{6}$/i.test(B.color || '') ? B.color : '#2563eb';
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const mix = (a, t) => '#' + rgb(a).map(v => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join('');
+  const dark = mix(hx, .22);
+  root.setProperty('--brand-l', hx); root.setProperty('--brand-d', dark);
+  root.setProperty('--on-l', lum(rgb(hx)) > .35 ? '#000' : '#fff'); root.setProperty('--on-d', lum(rgb(dark)) > .35 ? '#000' : '#fff');
+}
+const TKEY = 'gym_theme';
+const setTheme = t => { document.documentElement.dataset.theme = t; try { localStorage.setItem(TKEY, t); } catch (e) {} };
+try { document.documentElement.dataset.theme = localStorage.getItem(TKEY) || 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }
+const ICONS = {
+  dash: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  members: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>',
+  join: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20.5 14v.01M14 20.5h.01M17 20.5h4v-3"/>',
+  dues: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>',
+  sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  payments: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  checkin: '<circle cx="13" cy="4.5" r="2"/><path d="M8 21l3-6 3 3 1 3M7 12l3-4 4 1 3 3M10 8l-1 5"/>',
+  auto: '<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/>',
+  staff: '<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',
+  plans: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  side: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  flame: '<path d="M12 2.5s5 4.5 5 9.5a5 5 0 0 1-10 0c0-3.4 2.5-5.5 2.5-5.5S10 9.5 12 9.5c0-3 0-7 0-7z"/>',
+  money: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>'
+};
+const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>`;
+const HERO = `<svg viewBox="0 0 320 280" aria-hidden="true"><defs>
+<radialGradient id="hg" cx="58%" cy="46%" r="56%"><stop offset="0" style="stop-color:var(--c);stop-opacity:.42"/><stop offset=".55" style="stop-color:var(--c);stop-opacity:.08"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>
+<linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5249"/><stop offset=".45" stop-color="#1b201b"/><stop offset="1" stop-color="#060806"/></linearGradient>
+<linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6359"/><stop offset=".5" stop-color="#22281f"/><stop offset="1" stop-color="#0b0d0a"/></linearGradient>
+<filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<circle cx="190" cy="130" r="150" fill="url(#hg)"/>
+<g opacity=".35" style="stroke:var(--c)" fill="none" stroke-width="1"><circle cx="190" cy="130" r="92"/><circle cx="190" cy="130" r="122" stroke-dasharray="2 8"/></g>
+<g transform="rotate(-30 190 135)">
+<rect x="96" y="127" width="188" height="16" rx="8" fill="url(#bg2)"/>
+<rect x="96" y="127" width="188" height="3" rx="1.5" style="fill:var(--c)" opacity=".55"/>
+${[[62, 96, 34], [100, 76, 24], [278, 76, 24], [298, 96, 34]].map(([x, h, w]) => `<rect x="${x - w / 2}" y="${135 - h / 2}" width="${w}" height="${h}" rx="9" fill="url(#mg)"/><rect x="${x - w / 2}" y="${135 - h / 2}" width="${w}" height="${h}" rx="9" fill="none" style="stroke:var(--c)" stroke-width="2.5" opacity=".9" filter="url(#gl)"/><rect x="${x - w / 2}" y="${135 - h / 2}" width="${w}" height="${h}" rx="9" fill="none" style="stroke:var(--c)" stroke-width="1.2"/>`).join('')}
+</g>
+<path d="M110 236h40l12-26 18 44 14-30h70" fill="none" style="stroke:var(--c)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl)"/>
+<path d="M110 236h40l12-26 18 44 14-30h70" fill="none" style="stroke:var(--c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+function rings(list, center) {
+  const S = 170, sw = 13, gap = 5;
+  const c = list.map((x, i) => { const r = S / 2 - sw / 2 - 3 - i * (sw + gap), C = 2 * Math.PI * r, f = Math.max(0.001, Math.min(1, x.v / (x.max || 1)));
+    return `<circle cx="${S / 2}" cy="${S / 2}" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="${sw}"/><circle cx="${S / 2}" cy="${S / 2}" r="${r}" fill="none" style="stroke:${x.c};filter:drop-shadow(0 0 5px var(--glow))" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${S / 2} ${S / 2})"/>`; }).join('');
+  return `<div class="ringw"><svg viewBox="0 0 ${S} ${S}">${c}</svg><div class="ringc"><div>${center}</div></div></div>`;
+}
+function donut(segs, center) {
+  const S = 170, r = 62, sw = 26, C = 2 * Math.PI * r, tot = segs.reduce((a, s) => a + s.v, 0) || 1; let off = 0;
+  const c = segs.map(s => { const len = s.v / tot * C, g = segs.length > 1 ? 3 : 0; const el = `<circle cx="85" cy="85" r="${r}" fill="none" style="stroke:${s.c}" stroke-width="${sw}" stroke-dasharray="${Math.max(0, len - g).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 85 85)"/>`; off += len; return el; }).join('');
+  return `<div class="ringw"><svg viewBox="0 0 ${S} ${S}" style="filter:drop-shadow(0 0 10px var(--glow))">${c}</svg><div class="ringc"><div>${center}</div></div></div>`;
+}
+function lineChart(vals, labels) {
+  const W = 320, H = 150, px = 14, top = 16, bot = 26, max = Math.max(...vals, 1), n = vals.length;
+  const pts = vals.map((v, i) => [px + i * (W - 2 * px) / Math.max(1, n - 1), top + (1 - v / max) * (H - top - bot)]);
+  const line = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  return `<svg class="lchart" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="la" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></linearGradient></defs>
+  ${[0, 1, 2].map(k => `<line x1="${px}" x2="${W - px}" y1="${top + k * (H - top - bot) / 2}" y2="${top + k * (H - top - bot) / 2}" style="stroke:var(--line)"/>`).join('')}
+  <path d="${line} L${pts[n - 1][0]} ${H - bot} L${pts[0][0]} ${H - bot} Z" fill="url(#la)"/><path d="${line}" fill="none" style="stroke:var(--c);filter:drop-shadow(0 0 4px var(--glow))" stroke-width="2.5"/>
+  ${pts.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="4" style="fill:var(--c);filter:drop-shadow(0 0 5px var(--glow))"/>`).join('')}
+  ${labels.map((l, i) => `<text x="${pts[i][0]}" y="${H - 8}" text-anchor="middle" font-size="10" style="fill:var(--muted)">${esc(l)}</text>`).join('')}</svg>`;
+}
+document.title = B.name + ' · Gym Manager';
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+const addMonths = (s, n) => { const d = parse(s); d.setMonth(d.getMonth() + n); return ymd(d); };
+const diff = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
+const fmtD = s => s ? parse(s).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+const fmtM = s => parse(s.slice(0, 7) + '-01').toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
+const rs = n => 'Rs ' + Math.round(n).toLocaleString('en-PK');
+const nowTime = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const initials = n => n.replace(/&/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const prefix = (B.initials || initials(B.name)).slice(0, 2) || 'GM';
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2400); };
+const logoHTML = () => B.logo ? `<img alt="" src="${esc(B.logo)}">` : esc(prefix);
+const avatar = m => `<span class="av">${m.photo ? `<img alt="" src="${esc(m.photo)}">` : esc(initials(m.name))}</span>`;
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+function excel(name, rows) { download(name, '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8'); toast('Excel file saved: ' + name); }
+
+// ---------- packs ----------
+const PACKS = {
+  start: {name: 'Start', price: 20000, regular: 28600, items: ['Member records with photo', 'Full or part payment, balance worked out', 'Monthly fees and packages', 'Unpaid fee list', 'Monthly fee sheet in Excel and print', 'Separate owner and staff login', 'Daily backup']},
+  auto: {name: 'Auto', price: 30000, regular: 42900, items: ['Everything in Start', 'WhatsApp message on the fee date', 'No message to members who paid', 'Second message if still unpaid', 'Late fee added automatically', 'Attendance and monthly sheet']},
+  max: {name: 'Max', price: 40000, regular: 57200, items: ['Everything in Auto', 'Receipt prints as soon as fee is entered', 'Receipt copy on member WhatsApp', 'Gym name, logo and balance on receipt', 'Wrong receipt is cancelled, never erased', 'Salary slips for trainers']}
+};
+const LEVEL = {start: 1, auto: 2, max: 3};
+const has = p => LEVEL[D.pack || 'max'] >= LEVEL[p];
+
+// ---------- data ----------
+let D, user = null;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast('Could not save, storage is full'); } };
+function load() {
+  try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) { D = null; }
+  if (!D || !D.members || D.v !== 2) { D = seed(); save(); }
+  D.rules = {expiring: true, due: true, second: true, late: true, receiptMsg: true, autoPrint: false, birthday: true, absent: true, ...D.rules};
+  D.wa = {demo: '', auto: true, ...D.wa};
+  try { user = JSON.parse(sessionStorage.getItem(KEY + '_user')); } catch (e) { user = null; }
+}
+function backupDaily() {
+  const t = today();
+  try {
+    const list = JSON.parse(localStorage.getItem(KEY + '_bk') || '[]');
+    if (list[0]?.date === t) { list[0].data = JSON.stringify(D); } else { list.unshift({date: t, time: nowTime(), data: JSON.stringify(D)}); }
+    localStorage.setItem(KEY + '_bk', JSON.stringify(list.slice(0, 7)));
+    if (D.lastBackup !== t) { D.lastBackup = t; logIt('Daily backup saved automatically'); save(); }
+  } catch (e) {}
+}
+const backups = () => { try { return JSON.parse(localStorage.getItem(KEY + '_bk') || '[]'); } catch (e) { return []; } };
+function logIt(text) { D.log.unshift({at: today() + ' ' + nowTime(), text}); D.log = D.log.slice(0, 60); }
+
+function seed() {
+  let s = 11; for (const c of B.id) s = (s * 31 + c.charCodeAt(0)) % 2147483647;
+  const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const pick = a => a[Math.floor(r() * a.length)];
+  const plans = [
+    {id: 'p1', name: 'Monthly', months: 1, fee: 3000},
+    {id: 'p2', name: 'Quarterly', months: 3, fee: 8500},
+    {id: 'p3', name: 'Half-yearly', months: 6, fee: 16000},
+    {id: 'p4', name: 'Yearly', months: 12, fee: 30000},
+    {id: 'p5', name: 'Monthly + Trainer', months: 1, fee: 7000},
+    {id: 'p6', name: 'Cardio only', months: 1, fee: 2500}
+  ];
+  const male = ['Ali','Hamza','Usman','Bilal','Ahmed','Hassan','Zain','Saad','Faizan','Danish','Imran','Shahzaib','Taha','Omer','Fahad','Waqas','Arslan','Haris','Junaid','Rizwan','Owais','Talha','Shoaib','Kashif'];
+  const female = ['Ayesha','Fatima','Zara','Hira','Mahnoor','Sana','Iqra','Maryam','Areeba','Noor','Amna','Laiba'];
+  const last = ['Khan','Ahmed','Malik','Siddiqui','Sheikh','Qureshi','Ansari','Raza','Hussain','Javed','Mirza','Abbasi','Iqbal','Baig','Memon'];
+  const t = today(), members = [], payments = [], attendance = [];
+  const staff = ['Owner', 'Front desk'];
+  const offsets = [0, 0, -1, -2, -3, -4, -6, -9, -14, -21, 1, 2, 3, 5, 6];
+  for (let i = 0; i < 48; i++) {
+    const g = r() < 0.72 ? 'M' : 'F';
+    let name; do { name = pick(g === 'M' ? male : female) + ' ' + pick(last); } while (members.some(x => x.name === name));
+    const plan = i < offsets.length ? plans[i % 3 === 0 ? 4 : 0] : plans[[0, 0, 0, 0, 1, 1, 2, 3, 4, 5][Math.floor(r() * 10)]];
+    const end = i < offsets.length ? addDays(t, offsets[i]) : addDays(t, 7 + Math.floor(r() * Math.max(25, plan.months * 30 - 7)));
+    const start = addMonths(end, -plan.months);
+    const joined = addDays(start, -Math.floor(r() * 420));
+    const part = i >= offsets.length && r() < 0.16;
+    const balance = part ? Math.round(plan.fee * (r() < 0.5 ? 0.33 : 0.5) / 500) * 500 : 0;
+    const dob = (1986 + Math.floor(r() * 19)) + '-' + pad(1 + Math.floor(r() * 12)) + '-' + pad(1 + Math.floor(r() * 28));
+    const id = prefix + '-' + (1001 + i);
+    const m = {id, name, gender: g, phone: '03' + Math.floor(r() * 5) + Math.floor(r() * 10) + ' ' + String(Math.floor(1e6 + r() * 8999999)), plan: plan.id, start, end, joined, dob, balance, lastVisit: '', photo: ''};
+    if (i === 20) m.dob = '1998-' + t.slice(5);
+    members.push(m);
+    if (plan.fee - balance > 0 && start <= t) payments.push({member: id, fee: plan.fee, amount: plan.fee - balance, method: pick(['Cash', 'Cash', 'Cash', 'JazzCash', 'EasyPaisa', 'Bank transfer']), date: start, month: start.slice(0, 7), note: plan.name + ' fee', by: pick(staff), status: 'ok'});
+    const freq = 0.35 + r() * 0.55;
+    for (let d = 40; d >= 0; d--) {
+      const day = addDays(t, -d);
+      if (day > end || day < start) continue;
+      if (i % 11 === 7 && d < 10) continue;
+      if (r() < freq) attendance.push({member: id, date: day, time: pad(6 + Math.floor(r() * 16)) + ':' + pad(Math.floor(r() * 60))});
+    }
+  }
+  attendance.forEach(a => { const m = members.find(x => x.id === a.member); if (!m.lastVisit || a.date > m.lastVisit) m.lastVisit = a.date; });
+  for (let k = 0; k < 80; k++) {
+    const m = pick(members), p = plans.find(x => x.id === m.plan), d = addDays(t, -Math.floor(35 + r() * 150));
+    payments.push({member: m.id, fee: p.fee, amount: p.fee, method: pick(['Cash', 'Cash', 'JazzCash', 'EasyPaisa', 'Bank transfer']), date: d, month: d.slice(0, 7), note: p.name + ' fee', by: pick(staff), status: 'ok'});
+  }
+  payments.sort((a, b) => a.date < b.date ? -1 : 1);
+  payments.forEach((p, i) => p.id = String(101 + i).padStart(4, '0'));
+  const cancelled = payments[payments.length - 6]; if (cancelled) { cancelled.status = 'void'; cancelled.voidReason = 'Entered twice by mistake'; cancelled.voidBy = 'Owner'; }
+  attendance.sort((a, b) => (a.date + a.time) < (b.date + b.time) ? -1 : 1);
+  const nt = nowTime();
+  D = {v: 2, pack: 'max', plans, members, payments, attendance: attendance.filter(a => a.date < t || a.time <= nt), messages: [], log: [], next: 1001 + 48, rc: 101 + payments.length,
+    trainers: [
+      {id: 't1', name: 'Coach Imran Ali', role: 'Head trainer', salary: 45000, phone: '0301 5550101'},
+      {id: 't2', name: 'Coach Sana Baig', role: 'Ladies trainer', salary: 35000, phone: '0302 5550102'},
+      {id: 't3', name: 'Waqar Ahmed', role: 'Floor trainer', salary: 28000, phone: '0303 5550103'},
+      {id: 't4', name: 'Bilal Memon', role: 'Front desk', salary: 25000, phone: '0304 5550104'}
+    ], slips: [],
+    rules: {expiring: true, due: true, second: true, late: true, receiptMsg: true, autoPrint: false, birthday: true, absent: true},
+    lateFee: 500, lastRun: '', lastBackup: '', wa: {demo: '', auto: true}};
+  runAutomation(true);
+  return D;
+}
+
+const planOf = m => D.plans.find(p => p.id === m.plan) || {name: '—', months: 1, fee: 0};
+const memberOf = id => D.members.find(m => m.id === id);
+function status(m) {
+  const d = diff(m.end, today());
+  if (d < 0) return {k: 'exp', t: 'Fee overdue ' + (-d) + 'd', c: 'p-bad', d};
+  if (d === 0) return {k: 'due', t: 'Fee due today', c: 'p-warn', d};
+  if (d <= 7) return {k: 'soon', t: 'Due in ' + d + 'd', c: 'p-warn', d};
+  return {k: 'act', t: 'Paid', c: 'p-ok', d};
+}
+const unpaid = m => status(m).d <= 0 || m.balance > 0;
+const owed = m => m.balance + (status(m).d <= 0 ? planOf(m).fee : 0);
+
+// ---------- automation ----------
+const first = m => m.name.split(' ')[0];
+const T = {
+  due: m => `Assalam o Alaikum ${first(m)}! Aaj aap ki ${planOf(m).name} fee ki tareekh hai (${rs(planOf(m).fee)}). Meherbani kar ke fee jama karwa dein. Shukriya, ${B.name}`,
+  second: m => `${first(m)}, yaad dihani: aap ki fee ${fmtD(m.end)} se baqi hai. Total baqi ${rs(owed(m))}. ${D.rules.late ? `${diff(today(), m.end) >= 5 ? 'Late fee lag chuki hai.' : `5 din baad ${rs(D.lateFee)} late fee lagegi.`}` : ''} - ${B.name}`,
+  late: m => `${B.name}: ${first(m)}, fee waqt par na aane ki wajah se ${rs(D.lateFee)} late fee lag gayi hai. Ab baqi raqam ${rs(owed(m))} hai.`,
+  dues: m => `${B.name}: ${first(m)}, aap ke account (${m.id}) par ${rs(m.balance)} baqi hain. Agli dafa aate hue clear kar dein. Shukriya!`,
+  absent: m => `${first(m)}, ${fmtD(m.lastVisit)} ke baad aap ${B.name} nahi aaye. Aap ka workout intezar kar raha hai, is hafte milte hain!`,
+  birthday: m => `Happy Birthday ${first(m)}! ${B.name} ki taraf se saalgirah mubarak. Sehat mand aur mazboot saal ho!`,
+  expiring: m => `${first(m)}, aap ki ${planOf(m).name} membership ${fmtD(m.end)} ko khatam ho rahi hai (${status(m).d} din baqi). Renew karwane ke liye ${rs(planOf(m).fee)} jama karwa dein. - ${B.name}`,
+  welcome: m => `Assalam o Alaikum ${first(m)}! ${B.name} mein khush aamdeed. Aap ka member ID ${m.id} hai. ${planOf(m).name} fee ${rs(planOf(m).fee)} front desk par jama karwa dein. Shukriya!`,
+  receipt: (m, p) => `${B.name} receipt #${p.id}\nMember: ${m.name} (${m.id})\nMahina: ${fmtM(p.month)}\nWusool: ${rs(p.amount)} (${p.method})\nBaqi: ${rs(m.balance)}\nShukriya!`
+};
+const TYPE = {expiring: ['Expiring soon', 'p-warn'], welcome: ['Welcome', 'p-ok'], due: ['Fee date', 'p-warn'], second: ['2nd reminder', 'p-bad'], late: ['Late fee', 'p-bad'], dues: ['Balance', 'p-bad'], absent: ['Missed you', 'p-mute'], birthday: ['Birthday', 'p-ok'], receipt: ['Receipt', 'p-ok']};
+function queue(m, type, key, text) {
+  if (D.messages.some(x => x.key === key)) return 0;
+  D.messages.unshift({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), member: m.id, type, key, text, created: today(), time: nowTime(), status: 'pending'});
+  return 1;
+}
+const API = window.gymApi;
+let WA = {state: API ? 'off' : 'none', me: ''}, waQR = '', joinInfo = null, sending = false;
+const normPhone = v => { let d = String(v || '').replace(/\D/g, ''); if (d.startsWith('0092')) d = d.slice(2); if (d.startsWith('03') && d.length === 11) d = '92' + d.slice(1); else if (d.startsWith('3') && d.length === 10) d = '92' + d; return d; };
+const demoNum = () => normPhone(D.wa.demo || WA.me);
+const canLive = m => !!(API && WA.state === 'open' && m && normPhone(m.phone) && normPhone(m.phone) === demoNum());
+async function sendMsg(x) {
+  const m = memberOf(x.member);
+  if (canLive(m)) { const r = await API.wa.send(normPhone(m.phone), x.text); if (!r.ok) { toast('WhatsApp: ' + r.error); return false; } x.live = true; }
+  x.status = 'sent'; x.sentAt = nowTime(); save(); return true;
+}
+async function autoSend() {
+  if (sending || !API || WA.state !== 'open' || !D.wa.auto) return;
+  sending = true;
+  try {
+    const list = D.messages.filter(x => x.status === 'pending' && canLive(memberOf(x.member))).slice(0, 5);
+    for (const x of list) { if (await sendMsg(x)) logIt('WhatsApp sent to ' + (memberOf(x.member)?.name || '') + ' (' + TYPE[x.type][0] + ')'); await new Promise(r => setTimeout(r, 1500)); }
+    if (list.length) { save(); if (user) render(); toast(list.length + ' WhatsApp message' + (list.length > 1 ? 's' : '') + ' sent'); }
+  } finally { sending = false; }
+}
+function pushConfig() { API?.setConfig({brand: {name: B.name, tagline: B.tagline, color: B.color, side: B.side, logo: B.logo}, plans: D.plans.map(p => ({id: p.id, name: p.name, fee: p.fee}))}); }
+function newMember(d) {
+  const p = D.plans.find(x => x.id === d.plan) || D.plans[0], t = today();
+  const id = prefix + '-' + (D.next++);
+  const m = {id, name: d.name, phone: d.phone, gender: d.gender || 'M', dob: d.dob || '', address: d.address || '', emergency: d.emergency || '', goal: d.goal || '', plan: p.id, start: t, end: t, joined: t, balance: 0, lastVisit: '', photo: d.photo || '', source: 'qr'};
+  D.members.push(m); logIt(`New member ${m.name} (${id}) joined by QR form`);
+  if (has('auto')) queue(m, 'welcome', 'welcome-' + id, T.welcome(m));
+  runAutomation(true); save(); if (user) render(); toast('New member by QR: ' + m.name); autoSend();
+}
+function runAutomation(silent) {
+  if (!has('auto')) { if (!silent) toast('Automation is part of the Auto and Max packs'); return 0; }
+  const t = today(), R = D.rules, c = {expiring: 0, due: 0, second: 0, late: 0, dues: 0, absent: 0, birthday: 0};
+  let lateTotal = 0;
+  for (const m of D.members) {
+    const d = status(m).d;
+    if (R.expiring && d >= 1 && d <= 3) c.expiring += queue(m, 'expiring', 'exp-' + m.id + '-' + m.end, T.expiring(m));
+    if (R.due && d <= 0 && d >= -2 && !(m.source === 'qr' && m.joined === t)) c.due += queue(m, 'due', 'due-' + m.id + '-' + m.end, T.due(m));
+    if (R.late && d <= -5 && !m.lateFor?.includes(m.end)) {
+      m.balance += D.lateFee; m.lateFor = [...(m.lateFor || []), m.end]; lateTotal += D.lateFee;
+      c.late += queue(m, 'late', 'late-' + m.id + '-' + m.end, T.late(m));
+    }
+    if (R.second && d <= -3) c.second += queue(m, 'second', 'second-' + m.id + '-' + m.end, T.second(m));
+    if (R.due && d > 0 && m.balance > 0) c.dues += queue(m, 'dues', 'dues-' + m.id + '-' + m.balance + '-' + t.slice(0, 7), T.dues(m));
+    if (R.absent && d > 0 && m.lastVisit && diff(t, m.lastVisit) >= 7) c.absent += queue(m, 'absent', 'absent-' + m.id + '-' + m.lastVisit, T.absent(m));
+    if (R.birthday && m.dob && m.dob.slice(5) === t.slice(5)) c.birthday += queue(m, 'birthday', 'bday-' + m.id + '-' + t.slice(0, 4), T.birthday(m));
+  }
+  // drop reminders for members who have paid since
+  D.messages = D.messages.filter(x => { if (x.status !== 'pending' || !['due', 'second'].includes(x.type)) return true; const m = memberOf(x.member); return m && status(m).d <= 0; });
+  const names = {expiring: 'expiry reminder', due: 'fee-date message', second: 'second reminder', late: 'late fee', dues: 'balance reminder', absent: 'missed-you', birthday: 'birthday wish'};
+  const total = Object.values(c).reduce((a, b) => a + b, 0);
+  logIt(total ? 'Automation: ' + Object.entries(c).filter(e => e[1]).map(e => e[1] + ' ' + names[e[0]] + (e[1] > 1 ? 's' : '')).join(', ') + (lateTotal ? ` (${rs(lateTotal)} late fees added)` : '') : 'Automation check: nothing new. Members who paid get no message.');
+  D.lastRun = t; save();
+  if (!silent) toast(total ? total + ' new automatic messages' : 'Everything is up to date');
+  return total;
+}
+
+// ---------- layout ----------
+const TABS = [
+  ['dash', 'Dashboard', 'dash', 'start'], ['members', 'Members', 'members', 'start'], ['join', 'QR sign-up', 'join', 'auto'], ['dues', 'Unpaid', 'dues', 'start'], ['sheet', 'Fee sheet', 'sheet', 'start'],
+  ['payments', 'Receipts', 'payments', 'start'], ['checkin', 'Attendance', 'checkin', 'auto'], ['auto', 'WhatsApp', 'auto', 'auto'],
+  ['staff', 'Trainers', 'staff', 'max', 'owner'], ['plans', 'Fees & packages', 'plans', 'start'], ['settings', 'Settings', 'settings', 'start', 'owner']
+];
+const tabOk = ([, , , p, who]) => has(p) && (!who || user?.role === 'owner');
+let tab = 'dash', filter = 'all', q = '', mfilter = 'pending', sheetMonth = today().slice(0, 7), attMonth = today().slice(0, 7), slipMonth = today().slice(0, 7);
+function chrome() {
+  $('#logo').innerHTML = logoHTML();
+  $('#bname').textContent = B.short || B.name; $('#btag').textContent = B.tagline || '';
+  const pend = D.messages.filter(m => m.status === 'pending').length, dueN = D.members.filter(unpaid).length;
+  const tabs = TABS.filter(tabOk);
+  if (!tabs.some(t => t[0] === tab)) tab = 'dash';
+  const n = k => k === 'auto' && pend ? `<span class="n">${pend}</span>` : k === 'dues' && dueN ? `<span class="n">${dueN}</span>` : '';
+  $('#nav').innerHTML = tabs.map(([k, l, i]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" title="${l}">${I(i)}<span class="lb">${l}</span>${n(k)}</button>`).join('');
+  const t = today(), wk = parse(t).getDay(), mon = addDays(t, -((wk + 6) % 7));
+  const att = new Set(D.attendance.map(a => a.date)), tin = D.attendance.filter(a => a.date === t).length;
+  $('#streak').innerHTML = has('auto') ? `<div class="sub">Today's attendance</div><div class="row" style="gap:8px;margin-top:4px"><span class="ic" style="margin:0">${I('flame')}</span><span class="big">${tin}<small>members</small></span></div><div class="dots">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => { const day = addDays(mon, i); return `<span>${d}<i class="${day <= t && att.has(day) ? 'y' : ''}"></i></span>`; }).join('')}</div>` : `<div class="sub">Members</div><div class="big">${D.members.length}</div>`;
+  $('#sidebtn').innerHTML = I('side'); $('#sicon').innerHTML = I('search');
+  $('#themebtn').innerHTML = I(document.documentElement.dataset.theme === 'light' ? 'moon' : 'sun');
+  $('#bellbtn').innerHTML = I('bell') + (pend ? '<span class="dot"></span>' : ''); $('#bellbtn').hidden = !has('auto');
+  $('#me').textContent = initials(user.name); $('#me').title = user.name;
+  $('#mtabs').innerHTML = tabs.map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('') + `<button data-act="logout">Log out</button>`;
+  $('#who').innerHTML = `<span class="lb">${esc(user.name)} · ${user.role === 'owner' ? 'Owner' : 'Staff'} · ${PACKS[D.pack].name} pack</span><button data-act="logout">${I('logout')}<span class="lb">Logout</span></button>`;
+}
+function go(t) { tab = t; render(); window.scrollTo(0, 0); }
+function render() { if (!user) return showLogin(); chrome(); $('#view').innerHTML = V[tab](); after[tab]?.(); }
+const head = (t, s, btns = '') => `<header class="top"><div><h1>${t}</h1><div class="sub">${s}</div></div><div class="row noprint">${btns}</div></header>`;
+const pillOf = m => { const s = status(m); return `<span class="pill ${s.c}">${s.t}</span>`; };
+const memCell = m => `<div class="mem">${avatar(m)}<div><b>${esc(m.name)}</b><div class="sub">${m.id}</div></div></div>`;
+const isOwner = () => user?.role === 'owner';
+
+// ---------- login ----------
+const USERS = {owner: {name: 'Owner', pin: '1234'}, staff: {name: 'Front desk', pin: '0000'}};
+function showLogin() {
+  const L = $('#login'); L.hidden = false; let role = 'owner';
+  const draw = () => {
+    L.innerHTML = `<div class="box"><div class="logo">${logoHTML()}</div><h1 style="font-size:22px">${esc(B.name)}</h1><div class="sub">${esc(B.tagline || '')}</div>
+    <div class="seg"><button data-r="owner" class="${role === 'owner' ? 'on' : ''}">Owner</button><button data-r="staff" class="${role === 'staff' ? 'on' : ''}">Staff</button></div>
+    <form id="lf"><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" class="big" aria-label="PIN"><button class="btn" style="width:100%;margin-top:10px">Log in</button></form>
+    <div class="lock" style="margin-top:12px">Demo PIN: owner 1234 · staff 0000</div></div>`;
+    L.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { role = b.dataset.r; draw(); });
+    $('#pin').focus();
+    $('#lf').onsubmit = e => {
+      e.preventDefault();
+      if ($('#pin').value !== USERS[role].pin) { toast('Wrong PIN'); $('#pin').value = ''; return; }
+      user = {role, name: USERS[role].name}; try { sessionStorage.setItem(KEY + '_user', JSON.stringify(user)); } catch (e) {}
+      L.hidden = true; logIt(user.name + ' logged in'); save(); tab = 'dash'; render();
+    };
+  };
+  draw();
+}
+
+// ---------- views ----------
+const V = {}, after = {};
+V.dash = () => {
+  const t = today(), ms = D.members, st = ms.map(status), ok = D.payments.filter(p => p.status === 'ok');
+  const month = t.slice(0, 7), rev = ok.filter(p => p.date.startsWith(month)).reduce((a, p) => a + p.amount, 0);
+  const todayRev = ok.filter(p => p.date === t).reduce((a, p) => a + p.amount, 0);
+  const pending = ms.reduce((a, m) => a + owed(m), 0), unpaidL = ms.filter(unpaid), paidN = ms.length - unpaidL.length;
+  const over = st.filter(s => s.d < 0).length, todayIn = D.attendance.filter(a => a.date === t).length, activeN = st.filter(s => s.d >= 0).length;
+  const k = n => n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n);
+  const pct = rev + pending ? Math.round(rev / (rev + pending) * 100) : 100;
+  const h = new Date().getHours(), greet = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  const tile = (ic, l, v, u, g) => `<div class="tile"><div class="ic">${I(ic)}</div><div class="sub">${l}</div><div class="v">${v}<small>${u}</small></div><div class="g">${g}</div></div>`;
+  const days = []; for (let i = 6; i >= 0; i--) days.push(addDays(t, -i));
+  const dv = days.map(d => D.attendance.filter(a => a.date === d).length), dmax = Math.max(...dv, 1), avg = Math.round(dv.reduce((a, b) => a + b, 0) / 7);
+  const months = []; for (let i = 5; i >= 0; i--) { const d = parse(t); d.setDate(1); d.setMonth(d.getMonth() - i); months.push(ymd(d).slice(0, 7)); }
+  const mv = months.map(mo => ok.filter(p => p.date.startsWith(mo)).reduce((a, p) => a + p.amount, 0));
+  const change = mv[4] ? Math.round((mv[5] - mv[4]) / mv[4] * 100) : 0;
+  const byPlan = D.plans.map(p => ({p, n: ms.filter(m => m.plan === p.id).length})).sort((a, b) => b.n - a.n);
+  const top = byPlan.slice(0, 3), rest = byPlan.slice(3).reduce((a, x) => a + x.n, 0);
+  const segC = ['var(--c)', 'var(--c2)', '#1f7a14', '#4b544c'];
+  const segs = [...top.map((x, i) => ({v: x.n, c: segC[i]})), ...(rest ? [{v: rest, c: segC[3]}] : [])];
+  const upcoming = ms.filter(m => { const d = status(m).d; return d >= 0 && d <= 7; }).sort((a, b) => status(a).d - status(b).d).slice(0, 5);
+  const overdue = ms.filter(m => status(m).d < 0 || m.balance > 0).sort((a, b) => owed(b) - owed(a)).slice(0, 5);
+  const pend = D.messages.filter(m => m.status === 'pending').length;
+  const ringCard = isOwner()
+    ? `<div class="card"><div class="chead"><h2>Fee collection</h2><span class="dd">${I('cal')} This month</span></div>${rings([{v: rev, max: rev + pending, c: 'var(--c)'}, {v: paidN, max: ms.length, c: 'var(--c2)'}], `<b>${pct}%</b><small>collected</small>`)}
+      <div class="mini3"><div><div class="ic">${I('money')}</div><small>Collected</small><br><b>${k(rev)}</b></div><div><div class="ic">${I('clock')}</div><small>Pending</small><br><b>${k(pending)}</b></div><div><div class="ic">${I('dues')}</div><small>Overdue</small><br><b>${over}</b></div></div></div>`
+    : `<div class="card"><div class="chead"><h2>Paid members</h2><span class="dd">${I('cal')} Today</span></div>${rings([{v: paidN, max: ms.length, c: 'var(--c)'}], `<b>${paidN}</b><small>of ${ms.length}</small>`)}
+      <div class="mini3"><div><div class="ic">${I('money')}</div><small>Today</small><br><b>${k(todayRev)}</b></div><div><div class="ic">${I('clock')}</div><small>Fee baqi</small><br><b>${unpaidL.length}</b></div><div><div class="ic">${I('dues')}</div><small>Overdue</small><br><b>${over}</b></div></div></div>`;
+  const listRow = (m, right, btn) => `<div class="item" style="align-items:center">${avatar(m)}<div style="flex:1"><b style="font-size:13px">${esc(m.name)}</b><div class="sub">${m.id} · ${esc(planOf(m).name)}</div></div><div style="text-align:right">${right}</div>${btn || ''}</div>`;
+  return `<div class="dgrid">
+  <div class="card hero span2"><div class="row" style="gap:16px;align-items:center"><div class="logo hlogo">${logoHTML()}</div><div><div class="sub">Good ${greet}, ${esc(user.name)}</div><h1>${esc(B.short || B.name)}</h1><p>${new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})} · fees, members and attendance at a glance</p></div></div>
+    <div class="tiles">${tile('members', 'Members', ms.length, '', activeN + ' active')}${tile('money', 'Collected today', k(todayRev), 'Rs', isOwner() ? k(rev) + ' this month' : 'today')}${has('auto') ? tile('checkin', 'Attendance', todayIn, 'today', Math.round(todayIn / Math.max(1, activeN) * 100) + '% came') : tile('dues', 'Fee baqi', unpaidL.length, 'members', k(pending) + ' pending')}</div>
+    <div class="row" style="margin-top:14px;position:relative;z-index:1"><button class="btn" data-act="pay">Enter fee ${I('arrow')}</button><button class="btn ghost" data-act="add">+ New member</button>${has('auto') ? '<button class="btn ghost" data-go="checkin">Mark attendance</button>' : ''}</div></div>
+  ${ringCard}
+  ${has('auto') ? `<div class="card"><div class="chead"><h2><span class="ic" style="margin:0">${I('checkin')}</span>Attendance</h2><span class="dd">${I('cal')} Week</span></div><div class="row sp"><div><span style="font-size:26px;font-weight:600">${avg}</span> <span class="sub">avg / day</span></div><span class="pill p-ok">${todayIn} today</span></div>
+    <div class="chart">${days.map((d, i) => `<div class="${d === t ? 'now' : ''}"><b style="color:var(--ink);font-size:10px">${dv[i]}</b><span style="height:${Math.max(6, dv[i] / dmax * 100)}%"></span>${parse(d).toLocaleDateString('en-GB', {weekday: 'short'})}</div>`).join('')}</div></div>` : ''}
+  ${isOwner() ? `<div class="card"><div class="chead"><h2>Fee collected</h2><span class="sub">6 months</span></div><div class="row" style="align-items:flex-end;gap:14px"><div><span style="font-size:26px;font-weight:600">${k(mv[5])}</span> <span class="sub">Rs this month</span></div><span class="sub" style="color:${change >= 0 ? 'var(--c)' : 'var(--bad)'}">${change >= 0 ? '↑' : '↓'} ${Math.abs(change)}% vs last month</span></div>${lineChart(mv, months.map(mo => parse(mo + '-01').toLocaleDateString('en-GB', {month: 'short'})))}</div>`
+    : `<div class="card"><div class="chead"><h2>Members by package</h2></div>${donut(segs, `<b>${ms.length}</b><small>members</small>`)}</div>`}
+  <div class="card"><div class="chead"><h2>Upcoming fee dates</h2><button class="vlink" data-go="members">View all</button></div><div class="list">${upcoming.map(m => listRow(m, `<div class="sub">${status(m).d === 0 ? 'Today' : status(m).d === 1 ? 'Tomorrow' : fmtD(m.end).slice(0, 6)}</div><b style="font-size:12px">${rs(planOf(m).fee)}</b>`)).join('') || '<div class="empty">No fee dates this week.</div>'}</div></div>
+  ${isOwner() ? `<div class="card"><div class="chead"><h2>Members by package</h2><span class="dd">${I('members')} All</span></div>${donut(segs, `<b>${ms.length}</b><small>members</small>`)}<div class="legend">${top.map((x, i) => `<div><i style="background:${segC[i]}"></i>${Math.round(x.n / Math.max(1, ms.length) * 100)}%<small>${esc(x.p.name)}</small></div>`).join('')}</div></div>` : ''}
+  <div class="card ${isOwner() ? '' : 'span2'}"><div class="chead"><h2>Fee baqi hai</h2><button class="vlink" data-go="dues">View all</button></div><div class="list">${overdue.map(m => listRow(m, `${pillOf(m)}<div><b style="font-size:12px">${rs(owed(m))}</b></div>`, `<button class="btn sm" data-act="fee" data-id="${m.id}">Enter fee</button>`)).join('') || '<div class="empty">Everyone has paid.</div>'}</div></div>
+  ${has('auto') ? `<div class="card"><div class="chead"><h2><span class="ic" style="margin:0">${I('auto')}</span>WhatsApp</h2><button class="vlink" data-go="auto">Open</button></div><div class="row sp"><div><span style="font-size:30px;font-weight:600">${pend}</span><div class="sub">messages ready</div></div>${API && WA.state === 'open' ? `<span class="pill p-ok">Connected</span>` : '<span class="pill p-mute">Demo</span>'}</div><div class="list" style="margin-top:10px">${D.log.filter(l => /Automation|WhatsApp|QR|late/i.test(l.text)).slice(0, 3).map(l => `<div class="item"><span class="dot"></span><div><div style="font-size:12px">${esc(l.text)}</div><div class="sub">${esc(l.at)}</div></div></div>`).join('')}</div></div>` : ''}
+  ${has('auto') ? `<div class="card banner" style="grid-column:1/-1"><div class="row" style="gap:14px"><span class="ic" style="margin:0;width:44px;height:44px;border-radius:12px">${I('join')}</span><div><b class="k">New members can scan to join</b><div class="sub" style="margin-top:4px">Show the QR code at the front desk. The form lands straight in Members.</div></div></div><button class="btn" data-go="join">Open QR sign-up ${I('arrow')}</button></div>` : ''}
+  </div><div class="demo">Demo data: the members, phone numbers and payments shown are made up for this demonstration.</div>`;
+};
+
+V.members = () => {
+  const ql = q.toLowerCase();
+  const list = D.members.filter(m => (filter === 'all' || (filter === 'paid' && status(m).d > 0 && !m.balance) || (filter === 'unpaid' && unpaid(m)) || (filter === 'soon' && status(m).k === 'soon')) && (!ql || (m.name + ' ' + m.id + ' ' + m.phone).toLowerCase().includes(ql)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const f = [['all', 'All'], ['paid', 'Paid'], ['unpaid', 'Fee baqi'], ['soon', 'Due this week']];
+  return head('Members', D.members.length + ' members', `<button class="btn" data-act="add">+ New member</button>`) +
+  `<div class="card"><div class="row" style="margin-bottom:12px"><input id="q" placeholder="Search by name, ID or phone" value="${esc(q)}" style="flex:1 1 220px;width:auto" aria-label="Search members">
+    <div class="row">${f.map(([k, l]) => `<button class="btn sm ${filter === k ? '' : 'ghost'}" data-filter="${k}">${l}</button>`).join('')}</div></div>
+    <div class="scroll"><table><thead><tr><th>Member</th><th class="hide-s">Phone</th><th>Package</th><th>Next fee date</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(m => `<tr><td>${memCell(m)}</td><td class="hide-s">${esc(m.phone)}</td><td>${esc(planOf(m).name)}<div class="sub">${rs(planOf(m).fee)}</div></td><td>${fmtD(m.end)}</td><td>${pillOf(m)}${m.balance ? `<div><span class="pill p-bad" style="margin-top:3px">Baqi ${rs(m.balance)}</span></div>` : ''}</td>
+    <td class="num"><button class="btn sm ghost" data-act="view" data-id="${m.id}">Open</button> <button class="btn sm" data-act="fee" data-id="${m.id}">Enter fee</button></td></tr>`).join('') || `<tr><td colspan="6" class="empty">No members match.</td></tr>`}
+    </tbody></table></div></div>`;
+};
+after.members = () => { const i = $('#q'); i.oninput = () => { q = i.value; const p = i.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); }; };
+
+V.join = () => head('QR sign-up', 'New members scan this code, fill the form on their phone, and appear in Members straight away', API ? `<button class="btn ghost" data-act="joinrefresh">Refresh</button>` : '') +
+  `<div class="grid two"><div class="card" style="text-align:center">${API ? (joinInfo?.urls?.length ? `<img alt="QR code for the membership form" src="${joinInfo.urls[0].qr}" style="width:min(320px,100%);border-radius:12px"><div style="font-size:20px;font-weight:700;margin-top:8px">Scan to join ${esc(B.short || B.name)}</div><div class="sub">${esc(joinInfo.urls[0].url)}</div>${joinInfo.urls.length > 1 ? `<div class="sub" style="margin-top:6px">Other networks: ${joinInfo.urls.slice(1).map(u => esc(u.url)).join(', ')}</div>` : ''}<div class="row noprint" style="justify-content:center;margin-top:12px"><button class="btn ghost" data-act="printpage">Print QR poster</button></div>` : joinInfo ? `<div class="empty">Connect this laptop to Wi-Fi or to your phone's hotspot, then tap Refresh.</div>` : '<div class="empty">Loading…</div>') : `<div class="empty" style="font-size:15px">In the installed software the QR code shows here. In this preview, open the form a new member fills on their phone.</div><button class="btn" data-act="joinsim">Open the member form</button>`}</div>
+  <div class="card noprint"><h2>How it works</h2><ol style="padding-left:18px;margin:0 0 12px"><li>Show or print this QR at the front desk.</li><li>The new member scans it with the phone camera.</li><li>They fill name, WhatsApp number, photo and package.</li><li>On Submit they appear in Members with the fee due today, and get a welcome WhatsApp.</li></ol><p class="sub">The phone must be on the same Wi-Fi as this laptop. At a demo, turn on your phone's hotspot and connect the laptop to it. The first time, Windows may ask to allow the software on the network: tap Allow.</p>
+  <h2 style="margin-top:14px">Joined by QR</h2><div class="list">${D.members.filter(m => m.source === 'qr').slice(-6).reverse().map(m => `<div class="item"><div class="mem" style="flex:1">${avatar(m)}<div><b>${esc(m.name)}</b><div class="sub">${m.id} · ${fmtD(m.joined)}</div></div></div><button class="btn sm ghost" data-act="view" data-id="${m.id}">Open</button></div>`).join('') || '<div class="sub">No one yet.</div>'}</div></div></div>`;
+after.join = () => { if (API && !joinInfo) API.joinInfo().then(j => { joinInfo = j; if (tab === 'join' && user) render(); }); };
+function joinSim() {
+  modal(`<h2>Membership form (member's phone)</h2><form id="jf"><label>Full name<input name="name" required></label><label>WhatsApp number<input name="phone" required placeholder="03XX XXXXXXX"></label>
+  <div class="f2"><label>Gender<select name="gender"><option value="M">Male</option><option value="F">Female</option></select></label><label>Package<select name="plan">${planOpts(D.plans[0].id)}</select></label></div>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Submit</button></div></form>`);
+  $('#jf').onsubmit = e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); close(); newMember({name: f.name.trim(), phone: f.phone.trim(), gender: f.gender, plan: f.plan}); };
+}
+
+V.dues = () => {
+  const list = D.members.filter(unpaid).sort((a, b) => owed(b) - owed(a));
+  const tot = list.reduce((a, m) => a + owed(m), 0);
+  return head('Unpaid fees', list.length + ' members · total ' + rs(tot), `<button class="btn ghost" data-act="duesxls">Excel</button><button class="btn ghost" data-act="printpage">Print</button>`) +
+  `<div class="card"><div class="scroll"><table><thead><tr><th>Member</th><th class="hide-s">Phone</th><th>Fee date</th><th class="num">Fee</th><th class="num">Old balance</th><th class="num">Total baqi</th><th class="noprint"></th></tr></thead><tbody>
+  ${list.map(m => { const d = status(m).d; return `<tr><td>${memCell(m)}</td><td class="hide-s">${esc(m.phone)}</td><td>${fmtD(m.end)}<div>${pillOf(m)}</div></td><td class="num">${d <= 0 ? rs(planOf(m).fee) : '—'}</td><td class="num">${m.balance ? rs(m.balance) : '—'}</td><td class="num"><b style="color:var(--bad)">${rs(owed(m))}</b></td><td class="num noprint"><button class="btn sm" data-act="fee" data-id="${m.id}">Enter fee</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">Everyone has paid.</td></tr>'}
+  </tbody></table></div></div>`;
+};
+const duesRows = () => [['Member ID', 'Name', 'Phone', 'Fee date', 'Package', 'Total baqi (Rs)'], ...D.members.filter(unpaid).map(m => [m.id, m.name, m.phone, m.end, planOf(m).name, owed(m)])];
+
+const monthOpts = (sel, n = 12) => { const out = []; for (let i = 0; i < n; i++) { const d = parse(today()); d.setDate(1); d.setMonth(d.getMonth() - i); const v = ymd(d).slice(0, 7); out.push(`<option value="${v}" ${v === sel ? 'selected' : ''}>${fmtM(v)}</option>`); } return out.join(''); };
+function sheetData(mo) {
+  return D.members.slice().sort((a, b) => a.name.localeCompare(b.name)).map(m => {
+    const ps = D.payments.filter(p => p.member === m.id && p.status === 'ok' && (p.month || p.date.slice(0, 7)) === mo);
+    const got = ps.reduce((a, p) => a + p.amount, 0);
+    return {m, fee: planOf(m).fee, got, last: ps.at(-1), baqi: mo === today().slice(0, 7) ? owed(m) : m.balance};
+  });
+}
+V.sheet = () => {
+  const rows = sheetData(sheetMonth), got = rows.reduce((a, r) => a + r.got, 0);
+  return head('Fee sheet', fmtM(sheetMonth) + ' · collected ' + rs(got), `<select id="sm" style="width:auto" aria-label="Month">${monthOpts(sheetMonth)}</select><button class="btn ghost" data-act="sheetxls">Excel</button><button class="btn ghost" data-act="printpage">Print</button>`) +
+  `<div class="card"><div class="scroll"><table><thead><tr><th>#</th><th>Member</th><th>Package</th><th class="num">Fee</th><th class="num">Wusool</th><th class="hide-s">Date / by</th><th class="num">Baqi</th></tr></thead><tbody>
+  ${rows.map((r, i) => `<tr><td class="sub">${i + 1}</td><td><b>${esc(r.m.name)}</b><div class="sub">${r.m.id}</div></td><td>${esc(planOf(r.m).name)}</td><td class="num">${rs(r.fee)}</td><td class="num">${r.got ? `<b style="color:var(--ok)">${rs(r.got)}</b>` : '—'}</td><td class="hide-s sub">${r.last ? fmtD(r.last.date) + ' · ' + esc(r.last.by) : ''}</td><td class="num">${r.baqi ? `<b style="color:var(--bad)">${rs(r.baqi)}</b>` : '0'}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+};
+after.sheet = () => { $('#sm').onchange = e => { sheetMonth = e.target.value; render(); }; };
+
+V.payments = () => {
+  const list = D.payments.slice().reverse().slice(0, 100);
+  const t = today(), tot = D.payments.filter(p => p.date === t && p.status === 'ok').reduce((a, p) => a + p.amount, 0);
+  return head('Receipts', 'Collected today: ' + rs(tot) + ' · every entry keeps the date and who took the fee', `<button class="btn" data-act="pay">+ Enter fee</button>`) +
+  `<div class="card"><div class="scroll"><table><thead><tr><th>Receipt</th><th>Member</th><th class="num">Amount</th><th class="hide-s">Method</th><th>Date</th><th class="hide-s">Taken by</th><th></th></tr></thead><tbody>
+  ${list.map(p => { const m = memberOf(p.member); return `<tr class="${p.status === 'void' ? 'void' : ''}"><td>#${p.id}</td><td>${esc(m ? m.name : p.member)}</td><td class="num"><b>${rs(p.amount)}</b></td><td class="hide-s">${esc(p.method)}</td><td>${fmtD(p.date)}</td><td class="hide-s">${esc(p.by || '')}</td><td class="num">${p.status === 'void' ? '<span class="pill p-bad">Cancelled</span> ' : ''}<button class="btn sm ghost" data-act="receipt" data-id="${p.id}">View</button></td></tr>`; }).join('')}
+  </tbody></table></div>${has('max') ? '<div class="demo">A wrong receipt is cancelled, not deleted, so it always stays in the record.</div>' : ''}</div>`;
+};
+
+V.checkin = () => {
+  const t = today(), list = D.attendance.filter(a => a.date === t).slice().reverse();
+  return head('Attendance', 'Type a member ID or name. Members whose fee is overdue are flagged.', `<button class="btn ghost" data-act="attsheet">Monthly sheet</button>`) +
+  `<div class="grid two"><div class="card"><h2>Mark attendance</h2>
+    <form id="cf"><input id="cid" class="big" list="mlist" placeholder="${prefix}-1001" autocomplete="off" aria-label="Member ID"><datalist id="mlist">${D.members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</datalist>
+    <button class="btn" style="width:100%;margin-top:10px">Check in</button></form>
+    <div id="cres" style="margin-top:14px"></div></div>
+    <div class="card"><h2>Today · ${list.length} present</h2><div class="list">${list.map(a => { const m = memberOf(a.member); return m ? `<div class="item"><div class="mem" style="flex:1">${avatar(m)}<div><b>${esc(m.name)}</b><div class="sub">${m.id} · ${a.time}</div></div></div>${pillOf(m)}</div>` : ''; }).join('') || '<div class="empty">No one yet today.</div>'}</div></div></div>`;
+};
+after.checkin = () => {
+  const i = $('#cid'); i.focus();
+  $('#cf').onsubmit = e => {
+    e.preventDefault();
+    const v = i.value.trim().toLowerCase();
+    const m = D.members.find(x => x.id.toLowerCase() === v) || (v.length > 2 && D.members.find(x => x.name.toLowerCase().includes(v)));
+    const out = $('#cres');
+    if (!m) { out.innerHTML = `<div class="pill p-bad">No member found</div>`; return; }
+    const s = status(m), t = today();
+    if (D.attendance.some(a => a.member === m.id && a.date === t)) { out.innerHTML = `<div class="pill p-warn">${esc(m.name)} is already marked today</div>`; return; }
+    D.attendance.push({member: m.id, date: t, time: nowTime()}); m.lastVisit = t; save();
+    render();
+    $('#cres').innerHTML = s.d < 0
+      ? `<div class="card" style="border-color:var(--bad)"><b style="color:var(--bad)">${esc(m.name)} marked present, but fee is overdue</b><div class="sub">Baqi ${rs(owed(m))} since ${fmtD(m.end)}</div><button class="btn sm" style="margin-top:8px" data-act="fee" data-id="${m.id}">Enter fee now</button></div>`
+      : `<div class="card" style="border-color:var(--ok)"><b style="color:var(--ok)">Welcome, ${esc(m.name)}!</b><div class="sub">${esc(planOf(m).name)} · next fee ${fmtD(m.end)}${m.balance ? ' · baqi ' + rs(m.balance) : ''}</div></div>`;
+  };
+};
+function attSheet() {
+  const mo = attMonth, d0 = parse(mo + '-01'), days = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
+  const lim = mo === today().slice(0, 7) ? parse(today()).getDate() : days;
+  const set = new Set(D.attendance.filter(a => a.date.startsWith(mo)).map(a => a.member + a.date.slice(8)));
+  const ms = D.members.slice().sort((a, b) => a.name.localeCompare(b.name));
+  $('#box').style.width = 'min(1100px,100%)';
+  modal(`<div class="row sp"><h2 style="margin:0">Attendance sheet</h2><div class="row noprint"><select id="am" style="width:auto">${monthOpts(mo, 6)}</select><button class="btn sm ghost" data-act="attxls">Excel</button><button class="btn sm ghost" data-act="print">Print</button><button class="btn sm" data-act="close">Close</button></div></div>
+  <div class="sub" style="margin:6px 0 10px">${esc(B.name)} · ${fmtM(mo)}</div>
+  <div class="scroll"><table class="att"><thead><tr><th></th>${Array.from({length: days}, (_, i) => `<th>${i + 1}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+  ${ms.map(m => { let n = 0; const cells = Array.from({length: days}, (_, i) => { if (i + 1 > lim) return '<td></td>'; const y = set.has(m.id + pad(i + 1)); n += y; return `<td class="${y ? 'y' : 'n0'}">${y ? '✓' : ''}</td>`; }).join(''); return `<tr><td class="name">${esc(m.name)}</td>${cells}<td><b>${n}</b></td></tr>`; }).join('')}
+  </tbody></table></div>`, true);
+  $('#am').onchange = e => { attMonth = e.target.value; attSheet(); };
+}
+function attRows() {
+  const mo = attMonth, d0 = parse(mo + '-01'), days = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
+  const set = new Set(D.attendance.filter(a => a.date.startsWith(mo)).map(a => a.member + a.date.slice(8)));
+  return [['ID', 'Name', ...Array.from({length: days}, (_, i) => i + 1), 'Total'], ...D.members.map(m => { let n = 0; const c = Array.from({length: days}, (_, i) => { const y = set.has(m.id + pad(i + 1)); n += y; return y ? 'P' : ''; }); return [m.id, m.name, ...c, n]; })];
+}
+
+const RULES = [
+  ['expiring', 'Reminder before membership ends', 'WhatsApp message 3 days before the membership ends', 'auto'],
+  ['due', 'Message on the fee date', 'WhatsApp message to the member on their fee date, in your gym\'s name', 'auto'],
+  ['second', 'Second message if still unpaid', 'Sent 3 days after the fee date if the fee hasn\'t come', 'auto'],
+  ['late', 'Late fee added automatically', 'Adds the late fee 5 days after the fee date', 'auto'],
+  ['receiptMsg', 'Receipt copy on WhatsApp', 'Every receipt is also sent to the member', 'max'],
+  ['autoPrint', 'Print receipt as soon as fee is entered', 'Turn on when the receipt printer is connected', 'max'],
+  ['absent', 'We miss you', 'Message members who haven\'t come for 7 days', 'auto'],
+  ['birthday', 'Birthday wishes', 'Message on the member\'s birthday', 'auto']
+];
+V.auto = () => {
+  const msgs = D.messages.filter(m => mfilter === 'all' || m.status === mfilter);
+  const pend = D.messages.filter(m => m.status === 'pending').length;
+  return head('WhatsApp automation', 'Checks run by themselves every time the software opens · members who paid get no message', `<button class="btn ghost" data-act="sendall" ${pend ? '' : 'disabled'}>Send all (${pend})</button><button class="btn" data-act="run">Run check now</button>`) +
+  waCard() + `<div class="grid two"><div class="card"><div class="row sp" style="margin-bottom:6px"><h2 style="margin:0">Messages</h2><div class="row">${[['pending', 'Ready'], ['sent', 'Sent'], ['all', 'All']].map(([k, l]) => `<button class="btn sm ${mfilter === k ? '' : 'ghost'}" data-mf="${k}">${l}</button>`).join('')}</div></div>
+    <div class="list">${msgs.slice(0, 40).map(x => { const m = memberOf(x.member) || {name: x.member, phone: ''}; return `<div class="item"><div style="flex:1"><div class="row sp"><div><b>${esc(m.name)}</b> <span class="sub">${esc(m.phone)}</span></div><span class="pill ${TYPE[x.type][1]}">${TYPE[x.type][0]}</span></div><div class="msg">${esc(x.text)}</div><div class="row sp" style="margin-top:6px"><span class="sub">${fmtD(x.created)} ${x.time}${x.status === 'sent' ? ' · sent ' + esc(x.sentAt || '') : ''}</span>${x.status === 'pending' ? `<button class="btn sm" data-act="send" data-id="${x.id}">${canLive(memberOf(x.member)) ? 'Send on WhatsApp' : 'Send'}</button>` : `<span class="pill p-ok">${x.live ? 'Sent on WhatsApp ✓' : 'Sent ✓'}</span>`}</div></div></div>`; }).join('') || '<div class="empty">No messages here.</div>'}</div>
+    <div class="demo">${API && WA.state === 'open' ? 'Only messages for the demo phone go out on real WhatsApp. Messages for the sample members are only marked as sent.' : 'Demo mode: Send only marks the message as sent. Connect WhatsApp above to send real messages to your own phone.'}</div></div>
+    <div><div class="card"><h2>Rules</h2>${RULES.filter(r => has(r[3])).map(([k, l, d]) => `<label class="switch"><span><b style="color:var(--ink)">${l}</b><br>${d}</span><input type="checkbox" data-rule="${k}" ${D.rules[k] ? 'checked' : ''}></label>`).join('')}
+    <label style="margin-top:10px">Late fee amount (Rs)<input type="number" id="lfee" min="0" value="${D.lateFee}"></label></div>
+    <div class="card" style="margin-top:14px"><h2>Activity</h2><div class="list">${D.log.slice(0, 8).map(l => `<div class="item"><span class="dot"></span><div><div style="font-size:14px">${esc(l.text)}</div><div class="sub">${esc(l.at)}</div></div></div>`).join('')}</div></div></div></div>`;
+};
+after.auto = () => {
+  document.querySelectorAll('[data-rule]').forEach(c => c.onchange = () => { D.rules[c.dataset.rule] = c.checked; save(); toast((c.checked ? 'On: ' : 'Off: ') + RULES.find(r => r[0] === c.dataset.rule)[1]); });
+  $('#lfee').onchange = e => { D.lateFee = Math.max(0, +e.target.value || 0); save(); toast('Late fee set to ' + rs(D.lateFee)); };
+  const n = $('#wanum'); if (n) n.onchange = () => { D.wa.demo = n.value.trim(); save(); render(); toast('Demo phone saved'); autoSend(); };
+  const a = $('#waauto'); if (a) a.onchange = () => { D.wa.auto = a.checked; save(); if (a.checked) autoSend(); };
+};
+
+function waCard() {
+  if (!API) return `<div class="card" style="margin-bottom:14px"><h2>Live WhatsApp</h2><p class="sub" style="margin:0">In the installed software you link the gym's WhatsApp once by scanning a QR code, like WhatsApp Web, and messages go out by themselves. This preview only shows the messages.</p></div>`;
+  const st = WA.state;
+  const pill = st === 'open' ? `<span class="pill p-ok">Connected · +${esc(WA.me)}</span>` : st === 'qr' ? '<span class="pill p-warn">Scan the QR code</span>' : st === 'connecting' ? '<span class="pill p-warn">Connecting…</span>' : st === 'error' ? '<span class="pill p-bad">Could not connect</span>' : '<span class="pill p-mute">Not connected</span>';
+  let body = '';
+  if (st === 'qr' && waQR) body = `<div class="row" style="margin-top:12px;align-items:flex-start"><img alt="QR code to link WhatsApp" src="${waQR}" style="width:220px;height:220px;border-radius:12px;border:1px solid var(--line)"><ol style="margin:0;padding-left:18px"><li>Open WhatsApp on the phone</li><li>Tap ⋮ (or Settings), then Linked devices</li><li>Tap Link a device and scan this code</li></ol></div>`;
+  else if (st === 'open') body = `<div class="f2" style="margin-top:12px"><label>Demo phone: only this number gets real messages<input id="wanum" value="${esc(D.wa.demo || (WA.me.startsWith('92') ? '0' + WA.me.slice(2) : WA.me))}"></label><label class="switch" style="border:0"><span><b style="color:var(--ink)">Send automatically</b><br>Messages for the demo phone go out by themselves</span><input type="checkbox" id="waauto" ${D.wa.auto ? 'checked' : ''}></label></div><div class="row"><button class="btn" data-act="watest">Send test message</button><button class="btn ghost" data-act="walogout">Unlink WhatsApp</button></div>`;
+  else if (st === 'connecting') body = '<p class="sub">Connecting to WhatsApp… this needs internet.</p>';
+  else body = `<p class="sub">Link the gym's WhatsApp once by scanning a QR code with the phone. Needs internet.</p><button class="btn" data-act="waconnect">Connect WhatsApp</button>${WA.error ? `<div class="sub" style="color:var(--bad);margin-top:6px">${esc(WA.error)}</div>` : ''}`;
+  return `<div class="card" style="margin-bottom:14px"><div class="row sp"><h2 style="margin:0">Live WhatsApp</h2>${pill}</div>${body}</div>`;
+}
+
+V.staff = () => head('Trainers & staff', 'Salary slips for ' + fmtM(slipMonth), `<select id="slm" style="width:auto" aria-label="Month">${monthOpts(slipMonth, 6)}</select><button class="btn" data-act="trainer">+ Add trainer</button>`) +
+  `<div class="card"><div class="scroll"><table><thead><tr><th>Name</th><th>Role</th><th class="hide-s">Phone</th><th class="num">Monthly salary</th><th></th></tr></thead><tbody>
+  ${D.trainers.map(t => { const paid = D.slips.find(s => s.trainer === t.id && s.month === slipMonth); return `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.role)}</td><td class="hide-s">${esc(t.phone)}</td><td class="num">${rs(t.salary)}</td><td class="num">${paid ? '<span class="pill p-ok">Slip made</span> ' : ''}<button class="btn sm ghost" data-act="trainer" data-id="${t.id}">Edit</button> <button class="btn sm" data-act="slip" data-id="${t.id}">Salary slip</button></td></tr>`; }).join('')}
+  </tbody></table></div></div>`;
+after.staff = () => { $('#slm').onchange = e => { slipMonth = e.target.value; render(); }; };
+
+V.plans = () => head('Fees & packages', 'Monthly fees and packages used for new members and fee entry', isOwner() ? `<button class="btn" data-act="plan">+ New package</button>` : '') +
+  `<div class="grid stats">${D.plans.map(p => { const n = D.members.filter(m => m.plan === p.id).length; return `<div class="card stat"><div class="l">${p.months} month${p.months > 1 ? 's' : ''}</div><div style="font-weight:700;font-size:17px;margin-top:4px">${esc(p.name)}</div><div class="v" style="color:var(--c)">${rs(p.fee)}</div><div class="l">${n} members</div><div class="bar" style="margin:10px 0"><i style="width:${n / Math.max(1, D.members.length) * 100}%"></i></div>${isOwner() ? `<button class="btn sm ghost" data-act="plan" data-id="${p.id}">Edit</button>` : ''}</div>`; }).join('')}</div>`;
+
+V.settings = () => {
+  const bk = backups();
+  return head('Settings', 'Gym details, pack, backup and demo controls') +
+  `<div class="card"><h2>Pack shown in this demo</h2><div class="packs">${Object.entries(PACKS).map(([k, p]) => `<button class="pack ${D.pack === k ? 'on' : ''}" data-pack="${k}"><b>${p.name}</b><span class="sub"><s>${rs(p.regular)}</s> ${rs(p.price)}</span><ul style="padding-left:18px;margin:8px 0 0;font-size:13px">${p.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></button>`).join('')}</div>
+  <div class="demo">Launch offer: 30% off, and a free website with every pack.</div></div>
+  <div class="grid two" style="margin-top:14px"><div class="card"><h2>Gym profile</h2>
+    <div class="row" style="margin-bottom:14px"><div class="logo" style="width:64px;height:64px;border:1px solid var(--line)">${logoHTML()}</div><div><b style="font-size:18px">${esc(B.name)}</b><div class="sub">${esc(B.tagline || '')}</div></div></div>
+    <table><tbody><tr><td class="sub">Address</td><td>${esc(B.address || '')}</td></tr><tr><td class="sub">Phone</td><td>${esc(B.phone || '')}</td></tr><tr><td class="sub">Member ID prefix</td><td>${prefix}</td></tr><tr><td class="sub">Logins</td><td>Owner (PIN 1234), Staff (PIN 0000)</td></tr></tbody></table></div>
+    <div class="card"><h2>Backup</h2><p class="sub">A backup is saved automatically every day. Last 7 days are kept.</p>
+      <div class="list">${bk.map((b, i) => `<div class="item" style="align-items:center"><span class="dot" style="margin:0"></span><div style="flex:1">${fmtD(b.date)} <span class="sub">${b.time}</span></div><button class="btn sm ghost" data-act="restore" data-i="${i}">Restore</button></div>`).join('') || '<div class="sub">No backup yet.</div>'}</div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="bkdl">Save backup file</button><label class="btn ghost" style="margin:0;display:inline-grid;place-items:center">Load backup file<input type="file" id="bkf" accept=".json" hidden></label></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h2>Demo data</h2><p class="sub">Reset brings back the original sample data so every demo starts fresh.</p><button class="btn red" data-act="reset">Reset demo data</button></div></div>`;
+};
+after.settings = () => {
+  $('#bkf').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const d = JSON.parse(t); if (!d.members) throw 0; D = d; save(); render(); toast('Backup loaded'); }).catch(() => toast('That file is not a backup')); };
+};
+
+// ---------- modals ----------
+function modal(h, wide) { if (!wide) $('#box').style.width = ''; $('#box').innerHTML = h; $('#modal').classList.add('open'); setTimeout(() => $('#box').querySelector('input:not([type=file]),select')?.focus(), 30); }
+const close = () => $('#modal').classList.remove('open');
+const planOpts = sel => D.plans.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)} · ${rs(p.fee)}</option>`).join('');
+const methods = ['Cash', 'JazzCash', 'EasyPaisa', 'Bank transfer', 'Card'];
+function readPhoto(file) {
+  return new Promise(res => {
+    if (!file) return res('');
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const c = document.createElement('canvas'), S = 160, k = Math.max(S / img.width, S / img.height); c.width = c.height = S; c.getContext('2d').drawImage(img, (S - img.width * k) / 2, (S - img.height * k) / 2, img.width * k, img.height * k); res(c.toDataURL('image/jpeg', .8)); URL.revokeObjectURL(url); };
+    img.onerror = () => res(''); img.src = url;
+  });
+}
+function memberForm(m) {
+  const n = !m; m = m || {name: '', phone: '', gender: 'M', plan: D.plans[0].id, dob: '', balance: 0, photo: ''};
+  modal(`<h2>${n ? 'New member' : 'Edit ' + esc(m.name)}</h2><form id="mf">
+    <div class="row" style="margin-bottom:12px"><span class="av" id="pv" style="width:64px;height:64px">${m.photo ? `<img alt="" src="${esc(m.photo)}">` : '📷'}</span><label class="btn ghost sm" style="margin:0;display:inline-grid;place-items:center">${m.photo ? 'Change photo' : 'Add photo'}<input type="file" name="ph" accept="image/*" hidden></label></div>
+    <label>Full name<input name="name" required value="${esc(m.name)}"></label>
+    <div class="f2"><label>Phone (WhatsApp)<input name="phone" required value="${esc(m.phone)}" placeholder="0300 1234567"></label>
+    <label>Gender<select name="gender"><option value="M" ${m.gender === 'M' ? 'selected' : ''}>Male</option><option value="F" ${m.gender === 'F' ? 'selected' : ''}>Female</option></select></label>
+    <label>Date of birth<input type="date" name="dob" value="${esc(m.dob)}"></label>
+    ${n ? `<label>Package<select name="plan">${planOpts(m.plan)}</select></label><label>Start date<input type="date" name="start" value="${today()}"></label><label>Paid now (Rs)<input type="number" name="paid" min="0" value="${D.plans[0].fee}"></label>` : `<label>Old balance (Rs)<input type="number" name="balance" min="0" value="${m.balance}" ${isOwner() ? '' : 'disabled'}></label>`}</div>
+    <div class="row sp" style="margin-top:6px">${n || !isOwner() ? '<span></span>' : `<button type="button" class="btn red sm" data-act="del" data-id="${m.id}">Delete member</button>`}<div class="row"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">${n ? 'Add member' : 'Save'}</button></div></div></form>`);
+  const F = $('#mf'); let photo = m.photo;
+  F.ph.onchange = async () => { photo = await readPhoto(F.ph.files[0]); if (photo) $('#pv').innerHTML = `<img alt="" src="${photo}">`; };
+  if (n) { F.plan.onchange = () => F.paid.value = D.plans.find(p => p.id === F.plan.value).fee; }
+  F.onsubmit = e => {
+    e.preventDefault(); const f = Object.fromEntries(new FormData(F));
+    if (n) {
+      const p = D.plans.find(x => x.id === f.plan), id = prefix + '-' + (D.next++), paid = Math.max(0, +f.paid || 0);
+      const nm = {id, name: f.name.trim(), phone: f.phone.trim(), gender: f.gender, dob: f.dob, plan: p.id, start: f.start, end: addMonths(f.start, p.months), joined: today(), balance: Math.max(0, p.fee - paid), lastVisit: '', photo};
+      D.members.push(nm); logIt(`New member ${nm.name} (${id}) added by ${user.name}`); save(); close();
+      if (paid) addPayment(nm, paid, 'Cash', p.name + ' fee (admission)', f.start.slice(0, 7), p.fee); else { render(); toast('Member added: ' + id); }
+    } else {
+      Object.assign(m, {name: f.name.trim(), phone: f.phone.trim(), gender: f.gender, dob: f.dob, photo});
+      if (isOwner() && f.balance !== undefined) m.balance = Math.max(0, +f.balance || 0);
+      save(); close(); render(); toast('Saved');
+    }
+  };
+}
+function viewMember(m) {
+  const pays = D.payments.filter(p => p.member === m.id).slice().reverse().slice(0, 6);
+  const vis = D.attendance.filter(a => a.member === m.id && a.date.startsWith(today().slice(0, 7)));
+  modal(`<div class="row sp"><div class="mem"><span class="av" style="width:56px;height:56px;font-size:18px">${m.photo ? `<img alt="" src="${esc(m.photo)}">` : esc(initials(m.name))}</span><div><h2 style="margin:0">${esc(m.name)}</h2><div class="sub">${m.id} · ${esc(m.phone)}</div></div></div>${pillOf(m)}</div>
+    <table style="margin:14px 0"><tbody><tr><td class="sub">Package</td><td>${esc(planOf(m).name)} · ${rs(planOf(m).fee)}</td></tr><tr><td class="sub">Paid till</td><td>${fmtD(m.end)}</td></tr><tr><td class="sub">Member since</td><td>${fmtD(m.joined)}</td></tr><tr><td class="sub">Fee baqi</td><td>${owed(m) ? `<b style="color:var(--bad)">${rs(owed(m))}</b>` : 'None'}</td></tr>${has('auto') ? `<tr><td class="sub">Visits this month</td><td>${vis.length}${m.lastVisit ? ' · last ' + fmtD(m.lastVisit) : ''}</td></tr>` : ''}</tbody></table>
+    <h2>Fee history</h2>${pays.map(p => `<div class="row sp" style="padding:4px 0;${p.status === 'void' ? 'text-decoration:line-through;color:#98a2b3' : ''}"><span>#${p.id} · ${fmtD(p.date)} · ${esc(p.method)}</span><b>${rs(p.amount)}</b></div>`).join('') || '<div class="sub">No payments yet.</div>'}
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" data-act="close">Close</button>${has('auto') ? `<button class="btn ghost" data-act="demoexp" data-id="${m.id}">Demo: ends in 2 days</button>` : ''}<button class="btn ghost" data-act="edit" data-id="${m.id}">Edit</button><button class="btn" data-act="fee" data-id="${m.id}">Enter fee</button></div>`);
+}
+// Enter fee: pays the next month(s) of the package plus any old balance, full or part.
+function feeForm(m) {
+  const due = status(m).d <= 7;
+  modal(`<h2>Enter fee · ${esc(m.name)}</h2><p class="sub">${m.id} · paid till ${fmtD(m.end)}${m.balance ? ' · old balance ' + rs(m.balance) : ''}</p><form id="ff">
+    <label>Package<select name="plan">${planOpts(m.plan)}</select></label>
+    <label class="switch" style="padding:6px 0"><span>Charge next period's fee</span><input type="checkbox" name="charge" ${due || !m.balance ? 'checked' : ''}></label>
+    <div class="f2"><label>Received now (Rs)<input type="number" name="paid" min="0" required></label><label>Method<select name="method">${methods.map(x => `<option>${x}</option>`).join('')}</select></label></div>
+    <div class="card" style="background:#f8f9fb" id="finfo"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save${has('max') ? ' & make receipt' : ''}</button></div></form>`);
+  const F = $('#ff');
+  const calc = () => { const p = D.plans.find(x => x.id === F.plan.value), ch = F.charge.checked, st = status(m).d < 0 ? today() : m.end; return {p, ch, st, total: (ch ? p.fee : 0) + m.balance}; };
+  const info = () => { const c = calc(), got = Math.max(0, +F.paid.value || 0); $('#finfo').innerHTML = `<div class="row sp"><span>Total due</span><b>${rs(c.total)}</b></div><div class="row sp"><span>Received</span><b style="color:var(--ok)">${rs(got)}</b></div><div class="row sp"><span>Baqi after this</span><b style="color:${c.total - got > 0 ? 'var(--bad)' : 'var(--ok)'}">${rs(Math.max(0, c.total - got))}</b></div>${c.ch ? `<div class="sub" style="margin-top:6px">Paid till ${fmtD(addMonths(c.st, c.p.months))}</div>` : ''}`; };
+  F.plan.onchange = () => { F.paid.value = calc().total; info(); }; F.charge.onchange = F.plan.onchange; F.paid.oninput = info;
+  F.paid.value = calc().total; info();
+  F.onsubmit = e => {
+    e.preventDefault(); const c = calc(), got = Math.max(0, +F.paid.value || 0);
+    if (c.ch) { m.plan = c.p.id; m.start = c.st; m.end = addMonths(c.st, c.p.months); }
+    m.balance = Math.max(0, c.total - got);
+    save(); close();
+    if (got) addPayment(m, got, F.method.value, c.ch ? c.p.name + ' fee' : 'Balance payment', c.ch ? c.st.slice(0, 7) : today().slice(0, 7), c.total);
+    else { runAutomation(true); render(); toast('Saved, baqi ' + rs(m.balance)); }
+  };
+}
+function payForm() {
+  modal(`<h2>Enter fee</h2><form id="pf"><label>Member<input name="member" list="mlist2" required placeholder="Name or ${prefix}-1001"><datalist id="mlist2">${D.members.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</datalist></label>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Next</button></div></form>`);
+  $('#pf').onsubmit = e => {
+    e.preventDefault(); const v = e.target.member.value.trim().toLowerCase();
+    const mm = D.members.find(x => x.id.toLowerCase() === v) || D.members.find(x => x.name.toLowerCase().includes(v));
+    if (!mm) return toast('Member not found');
+    feeForm(mm);
+  };
+}
+function addPayment(m, amount, method, note, month, fee) {
+  const p = {id: String(D.rc++).padStart(4, '0'), member: m.id, amount, fee, method, date: today(), time: nowTime(), month, note, by: user.name, status: 'ok'};
+  D.payments.push(p);
+  logIt(`Receipt #${p.id}: ${rs(amount)} from ${m.name}, taken by ${user.name}`);
+  if (has('max') && D.rules.receiptMsg) queue(m, 'receipt', 'rcpt-' + p.id, T.receipt(m, p));
+  runAutomation(true); save(); render();
+  if (has('max')) { receipt(p); if (D.rules.autoPrint) setTimeout(() => window.print(), 300); }
+  else toast('Fee saved: ' + rs(amount) + (m.balance ? ', baqi ' + rs(m.balance) : ''));
+}
+function receipt(p) {
+  const m = memberOf(p.member) || {name: p.member, id: p.member, balance: 0};
+  const fee = p.fee ?? p.amount;
+  modal(`<div class="slip"><div class="rh">${has('max') ? `<div class="logo" style="border:1px solid var(--line)">${logoHTML()}</div>` : ''}<div><b style="font-size:18px">${esc(B.name)}</b><div class="sub">${esc(B.address || '')}${B.phone ? ' · ' + esc(B.phone) : ''}</div></div></div>
+    <div class="row sp"><b>Fee Receipt</b><span>Receipt no. <b>${p.id}</b></span></div>
+    ${p.status === 'void' ? `<div style="margin:10px 0"><span class="stamp">CANCELLED</span> <span class="sub">${esc(p.voidReason || '')} · by ${esc(p.voidBy || '')}</span></div>` : ''}
+    <table style="margin:10px 0"><tbody><tr><td class="sub">Member</td><td>${esc(m.name)} (${esc(m.id)})</td></tr><tr><td class="sub">Month</td><td>${fmtM(p.month || p.date)}</td></tr><tr><td class="sub">For</td><td>${esc(p.note || '')}</td></tr><tr><td class="sub">Fee due</td><td>${rs(fee)}</td></tr><tr><td class="sub">Received</td><td>${rs(p.amount)} · ${esc(p.method)}</td></tr>${has('max') ? `<tr><td class="sub">Balance</td><td>${rs(m.balance || 0)}</td></tr>` : ''}<tr><td class="sub">Date / taken by</td><td>${fmtD(p.date)} ${p.time || ''} · ${esc(p.by || '')}</td></tr></tbody></table>
+    <div class="row sp" style="border-top:1px solid var(--line);padding-top:10px"><span>Amount received</span><span class="tot">${rs(p.amount)}</span></div>
+    <div class="sub" style="text-align:center;margin-top:12px">Thank you · Shukriya</div></div>
+    <div class="row noprint" style="justify-content:flex-end;margin-top:14px">${has('max') && p.status === 'ok' && isOwner() ? `<button class="btn red sm" data-act="void" data-id="${p.id}">Cancel receipt</button>` : ''}<button class="btn ghost" data-act="close">Close</button><button class="btn" data-act="print">Print</button></div>`);
+}
+function voidForm(p) {
+  modal(`<h2>Cancel receipt #${p.id}?</h2><p class="sub">The receipt stays in the record marked as cancelled, and ${rs(p.amount)} goes back onto the member's balance.</p><form id="vf"><label>Reason<input name="r" required placeholder="e.g. wrong amount"></label>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="close">Back</button><button class="btn red">Cancel receipt</button></div></form>`);
+  $('#vf').onsubmit = e => { e.preventDefault(); p.status = 'void'; p.voidReason = e.target.r.value.trim(); p.voidBy = user.name; const m = memberOf(p.member); if (m) m.balance += p.amount; logIt(`Receipt #${p.id} cancelled by ${user.name}: ${p.voidReason}`); save(); render(); receipt(p); };
+}
+function slip(t) {
+  let s = D.slips.find(x => x.trainer === t.id && x.month === slipMonth);
+  const mo = slipMonth;
+  const draw = () => modal(`<div class="slip"><div class="rh"><div class="logo" style="border:1px solid var(--line)">${logoHTML()}</div><div><b style="font-size:18px">${esc(B.name)}</b><div class="sub">${esc(B.address || '')}</div></div></div>
+    <div class="row sp"><b>Salary Slip · ${fmtM(mo)}</b><span class="sub">${s ? 'Slip ' + esc(s.id) : 'Draft'}</span></div>
+    <table style="margin:10px 0"><tbody><tr><td class="sub">Name</td><td>${esc(t.name)}</td></tr><tr><td class="sub">Role</td><td>${esc(t.role)}</td></tr><tr><td class="sub">Basic salary</td><td>${rs(t.salary)}</td></tr>
+    <tr class="noprint"><td class="sub">Bonus</td><td><input type="number" id="sb" min="0" value="${s ? s.bonus : 0}" style="width:120px;min-height:32px;text-align:right" ${s ? 'disabled' : ''}></td></tr>
+    <tr class="noprint"><td class="sub">Advance / deduction</td><td><input type="number" id="sd" min="0" value="${s ? s.ded : 0}" style="width:120px;min-height:32px;text-align:right" ${s ? 'disabled' : ''}></td></tr>
+    ${s ? `<tr><td class="sub">Bonus</td><td>${rs(s.bonus)}</td></tr><tr><td class="sub">Deduction</td><td>${rs(s.ded)}</td></tr>` : ''}</tbody></table>
+    <div class="row sp" style="border-top:1px solid var(--line);padding-top:10px"><span>Net salary</span><span class="tot" id="net">${rs(s ? s.net : t.salary)}</span></div>
+    <div class="row sp" style="margin-top:40px;font-size:13px"><span>Received by ____________</span><span>Owner ____________</span></div></div>
+    <div class="row noprint" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-act="close">Close</button>${s ? '<button class="btn" data-act="print">Print</button>' : '<button class="btn" id="mk">Make slip</button>'}</div>`);
+  draw();
+  if (!s) {
+    const upd = () => $('#net').textContent = rs(t.salary + (+$('#sb').value || 0) - (+$('#sd').value || 0));
+    $('#sb').oninput = upd; $('#sd').oninput = upd;
+    $('#mk').onclick = () => { const b = +$('#sb').value || 0, d = +$('#sd').value || 0; s = {id: 'S' + String(D.slips.length + 1).padStart(3, '0'), trainer: t.id, month: mo, bonus: b, ded: d, net: t.salary + b - d, date: today()}; D.slips.push(s); logIt(`Salary slip ${s.id} made for ${t.name}`); save(); render(); draw(); };
+  }
+}
+function trainerForm(t) {
+  const n = !t; t = t || {name: '', role: 'Trainer', salary: 25000, phone: ''};
+  modal(`<h2>${n ? 'Add trainer' : 'Edit ' + esc(t.name)}</h2><form id="tf"><label>Name<input name="name" required value="${esc(t.name)}"></label><div class="f2"><label>Role<input name="role" value="${esc(t.role)}"></label><label>Phone<input name="phone" value="${esc(t.phone)}"></label><label>Monthly salary (Rs)<input type="number" name="salary" min="0" value="${t.salary}"></label></div>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`);
+  $('#tf').onsubmit = e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); const v = {name: f.name.trim(), role: f.role.trim(), phone: f.phone.trim(), salary: Math.max(0, +f.salary || 0)}; if (n) D.trainers.push({id: 't' + Date.now(), ...v}); else Object.assign(t, v); save(); close(); render(); toast('Saved'); };
+}
+function planForm(p) {
+  const n = !p; p = p || {name: '', months: 1, fee: 0};
+  modal(`<h2>${n ? 'New package' : 'Edit package'}</h2><form id="plf"><label>Name<input name="name" required value="${esc(p.name)}"></label><div class="f2"><label>Months<input type="number" name="months" min="1" required value="${p.months}"></label><label>Fee (Rs)<input type="number" name="fee" min="0" required value="${p.fee}"></label></div>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`);
+  $('#plf').onsubmit = e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); const v = {name: f.name.trim(), months: Math.max(1, +f.months), fee: Math.max(0, +f.fee)}; if (n) D.plans.push({id: 'p' + Date.now(), ...v}); else Object.assign(p, v); save(); pushConfig(); close(); render(); toast('Package saved'); };
+}
+function confirmBox(text, yes, fn) {
+  modal(`<h2>${esc(text)}</h2><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-act="close">Back</button><button class="btn red" id="yes">${esc(yes)}</button></div>`);
+  $('#yes').onclick = () => { close(); fn(); };
+}
+
+
+// ---------- launch screen ----------
+function launchScreen(done) {
+  const S = $('#splash');
+  $('#splogo').innerHTML = logoHTML(); $('#spname').textContent = B.short || B.name;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = $('#stars'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, speed = 0.35, warp = 0, alive = true;
+  const fit = () => { const r = devicePixelRatio || 1; W = cv.width = innerWidth * r; H = cv.height = innerHeight * r; };
+  fit(); addEventListener('resize', fit);
+  const stars = Array.from({length: 520}, () => ({x: (Math.random() * 2 - 1), y: (Math.random() * 2 - 1), z: Math.random()}));
+  const tint = getComputedStyle(document.documentElement).getPropertyValue('--brand-d').trim() || '#9cf';
+  function frame() {
+    if (!alive) return;
+    ctx.fillStyle = warp ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H * 0.45, f = Math.max(W, H) * 0.5;
+    for (const s of stars) {
+      const pz = s.z; s.z -= 0.0035 * (speed + warp);
+      if (s.z <= 0.02) { s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; s.z = 1; continue; }
+      const x = cx + s.x / s.z * f * 0.5, y = cy + s.y / s.z * f * 0.5;
+      const px = cx + s.x / pz * f * 0.5, py = cy + s.y / pz * f * 0.5;
+      const a = Math.min(1, (1 - s.z) * 1.4), w = Math.max(0.6, (1 - s.z) * 2.4);
+      ctx.strokeStyle = warp && s.z < .5 ? tint : `rgba(255,255,255,${a})`; ctx.globalAlpha = a; ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; requestAnimationFrame(frame);
+  }
+  if (!reduce) requestAnimationFrame(frame);
+  const steps = ['Loading members', 'Checking fee dates', 'Preparing receipts', 'Starting WhatsApp automation', 'Opening QR sign-up', 'Ready'];
+  let i = 0, finished = false;
+  const bar = $('#spbar'), st = $('#spstep');
+  const finish = () => {
+    if (finished) return; finished = true; bar.style.width = '100%'; st.textContent = 'Ready';
+    const end = () => { alive = false; S.remove(); removeEventListener('resize', fit); };
+    if (reduce) { end(); return done(); }
+    let t0 = performance.now(); const ramp = now => { warp = Math.min(60, ((now - t0) / 700) ** 2 * 60); if (warp < 60 && alive) requestAnimationFrame(ramp); }; requestAnimationFrame(ramp);
+    S.classList.add('launch');
+    setTimeout(() => { S.classList.add('flash'); document.body.classList.add('enter'); done(); }, 650);
+    setTimeout(() => S.classList.add('gone'), 900);
+    setTimeout(() => { end(); document.body.classList.remove('enter'); }, 1700);
+  };
+  const tick = () => { if (finished) return; i++; bar.style.width = Math.round(i / steps.length * 100) + '%'; st.textContent = steps[Math.min(i, steps.length - 1)] + (i < steps.length ? '…' : ''); if (i >= steps.length) setTimeout(finish, 350); else setTimeout(tick, 280 + Math.random() * 220); };
+  setTimeout(tick, reduce ? 0 : 700);
+  S.addEventListener('click', finish);
+  addEventListener('keydown', function k(e) { if (e.key === 'Escape' || e.key === 'Enter') { finish(); removeEventListener('keydown', k); } });
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-go],[data-act],[data-filter],[data-mf],[data-pack]'); if (!t) { if (e.target.id === 'modal') close(); return; }
+  if (t.dataset.tab) return go(t.dataset.tab);
+  if (t.dataset.go) return go(t.dataset.go);
+  if (t.dataset.filter) { filter = t.dataset.filter; return render(); }
+  if (t.dataset.mf) { mfilter = t.dataset.mf; return render(); }
+  if (t.dataset.pack) { D.pack = t.dataset.pack; logIt(PACKS[D.pack].name + ' pack selected for the demo'); if (has('auto')) runAutomation(true); save(); render(); return toast('Showing the ' + PACKS[D.pack].name + ' pack'); }
+  const id = t.dataset.id, m = id && memberOf(id);
+  switch (t.dataset.act) {
+    case 'add': return memberForm();
+    case 'edit': return memberForm(m);
+    case 'view': return viewMember(m);
+    case 'fee': return feeForm(m);
+    case 'pay': return payForm();
+    case 'receipt': return receipt(D.payments.find(p => p.id === id));
+    case 'void': return voidForm(D.payments.find(p => p.id === id));
+    case 'plan': return planForm(D.plans.find(p => p.id === id));
+    case 'trainer': return trainerForm(D.trainers.find(x => x.id === id));
+    case 'slip': return slip(D.trainers.find(x => x.id === id));
+    case 'attsheet': return attSheet();
+    case 'attxls': return excel(`Attendance-${attMonth}.csv`, attRows());
+    case 'sheetxls': return excel(`Fee-sheet-${sheetMonth}.csv`, [['#', 'Member ID', 'Name', 'Package', 'Fee', 'Received', 'Date', 'Taken by', 'Baqi'], ...sheetData(sheetMonth).map((r, i) => [i + 1, r.m.id, r.m.name, planOf(r.m).name, r.fee, r.got, r.last?.date || '', r.last?.by || '', r.baqi])]);
+    case 'duesxls': return excel(`Unpaid-fees-${today()}.csv`, duesRows());
+    case 'printpage': document.body.classList.add('printpage'); window.print(); return setTimeout(() => document.body.classList.remove('printpage'), 500);
+    case 'close': return close();
+    case 'print': return window.print();
+    case 'run': runAutomation(); return render();
+    case 'send': { const x = D.messages.find(x => x.id === id); t.disabled = true; sendMsg(x).then(ok => { render(); if (ok) toast(x.live ? 'Sent on WhatsApp' : 'Message sent (demo)'); }); return; }
+    case 'sendall': { t.disabled = true; (async () => { let c = 0, live = 0; for (const x of D.messages.filter(x => x.status === 'pending')) { const lv = canLive(memberOf(x.member)); if (await sendMsg(x)) { c++; if (lv) { live++; await new Promise(r => setTimeout(r, 1500)); } } } logIt(c + ' WhatsApp messages sent' + (live ? ` (${live} on real WhatsApp)` : '')); save(); render(); toast(c + ' messages sent' + (live ? `, ${live} on WhatsApp` : ' (demo)')); })(); return; }
+    case 'theme': setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'); return render();
+    case 'side': return $('#appw').classList.toggle('mini');
+    case 'joinsim': return joinSim();
+    case 'joinrefresh': joinInfo = null; return render();
+    case 'waconnect': API.wa.connect().then(s => { WA = s; render(); }); return;
+    case 'walogout': return confirmBox('Unlink WhatsApp from this software?', 'Unlink', () => API.wa.logout().then(s => { WA = s; render(); }));
+    case 'watest': { const num = demoNum(); t.disabled = true; API.wa.send(num, `${B.name}: test message from the gym software. WhatsApp is connected ✅`).then(r => { t.disabled = false; toast(r.ok ? 'Test message sent to +' + num : 'WhatsApp: ' + r.error); }); return; }
+    case 'demoexp': { m.end = addDays(today(), 2); m.start = addMonths(m.end, -planOf(m).months); logIt(`Demo: ${m.name}'s membership set to end in 2 days`); save(); close(); runAutomation(true); render(); toast('Expiry reminder created for ' + m.name); autoSend(); return; }
+    case 'del': return confirmBox('Delete ' + m.name + '?', 'Delete', () => { D.members = D.members.filter(x => x !== m); logIt('Member ' + m.name + ' deleted by ' + user.name); save(); render(); toast('Member deleted'); });
+    case 'reset': return confirmBox('Reset all demo data?', 'Reset', () => { const pk = D.pack; D = seed(); D.pack = pk; save(); go('dash'); toast('Demo data reset'); });
+    case 'bkdl': return download(`${B.id}-backup-${today()}.json`, JSON.stringify(D), 'application/json');
+    case 'restore': { const b = backups()[+t.dataset.i]; return confirmBox('Restore backup from ' + fmtD(b.date) + '?', 'Restore', () => { D = JSON.parse(b.data); save(); render(); toast('Backup restored'); }); }
+    case 'logout': user = null; try { sessionStorage.removeItem(KEY + '_user'); } catch (e) {} close(); return showLogin();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+load();
+$('#gsearch').addEventListener('input', e => { q = e.target.value; filter = 'all'; if (tab !== 'members') { tab = 'members'; } render(); e.target.focus(); });
+if (D.lastRun !== today()) runAutomation(true);
+backupDaily();
+if (API) {
+  pushConfig();
+  API.onNewMember(newMember);
+  API.takeQueued().then(l => l.forEach(newMember));
+  API.wa.onQR(q => { waQR = q; if (user && tab === 'auto') render(); });
+  API.wa.onStatus(s => { WA = s; if (s.state !== 'qr') waQR = ''; if (user && tab === 'auto') render(); if (s.state === 'open') autoSend(); });
+  API.wa.status().then(s => { WA = s; });
+}
+launchScreen(() => render());
+}
+</script>
+</body>
+</html>

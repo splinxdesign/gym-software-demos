@@ -1,0 +1,116 @@
+[
+ {
+  "id": "triplez",
+  "name": "Triple Z Fitness",
+  "tagline": "Fitness & Gym",
+  "color": "#c2410c",
+  "side": "#1c1917",
+  "phone": "0343 2155493",
+  "address": "A 269, Block N, North Nazimabad, Karachi",
+  "folder": "01 Triple Z Fitness"
+ },
+ {
+  "id": "asim",
+  "name": "Asim Bodybuilding & Fitness Club",
+  "short": "Asim Fitness Club",
+  "initials": "AB",
+  "tagline": "Bodybuilding & Fitness",
+  "color": "#b8860b",
+  "side": "#0b0b0b",
+  "phone": "0321 2595608",
+  "address": "Plot R-25, Sector 5 B 3, New Karachi",
+  "folder": "02 Asim Bodybuilding & Fitness Club",
+  "logo": "logos/asim-real.png"
+ },
+ {
+  "id": "premium",
+  "name": "Premium Fitness",
+  "tagline": "Fitness to the next level",
+  "color": "#d7262e",
+  "side": "#111111",
+  "phone": "0313 2229925",
+  "address": "2nd Floor, A-901 Shahrah-e-Usman, Sector 11-A, North Karachi",
+  "logo": "logos/premium.png",
+  "folder": "03 Premium Fitness"
+ },
+ {
+  "id": "bravo",
+  "name": "The Bravo Gym",
+  "tagline": "Power House Branch",
+  "initials": "TB",
+  "color": "#c98a00",
+  "side": "#0b0b0b",
+  "phone": "0345 2095582",
+  "address": "SB-3, Sector 11-A, North Karachi",
+  "folder": "04 The Bravo Gym",
+  "logo": "logos/bravo-real.png"
+ },
+ {
+  "id": "fitgen",
+  "name": "Fit Generation",
+  "tagline": "Fitness Club",
+  "color": "#059669",
+  "side": "#052e2b",
+  "phone": "",
+  "address": "B-151, Sector 11-A, North Karachi",
+  "folder": "05 Fit Generation"
+ },
+ {
+  "id": "ssfit",
+  "name": "SS Fitness",
+  "tagline": "Open 24 hours",
+  "initials": "SS",
+  "color": "#52525b",
+  "side": "#0b0b0b",
+  "phone": "0344 2650081",
+  "address": "A-904, near Ronaq-e-Sheereen, Sector 11-B, North Karachi",
+  "folder": "06 SS Fitness",
+  "logo": "logos/ssfit-real.png"
+ },
+ {
+  "id": "nyfit",
+  "name": "NY Fitness Gym",
+  "tagline": "Fitness Gym",
+  "initials": "NY",
+  "color": "#e11d2a",
+  "side": "#0b0b0b",
+  "phone": "0315 1157940",
+  "address": "R-78, 79, Sector 5-C/4, North Karachi",
+  "folder": "07 NY Fitness Gym",
+  "logo": "logos/nyfit-real.png"
+ },
+ {
+  "id": "musclelab",
+  "name": "Muscle Lab Gym",
+  "tagline": "Open 24 hours",
+  "initials": "ML",
+  "color": "#0891b2",
+  "side": "#082f49",
+  "phone": "",
+  "address": "Sector 11-A, North Karachi",
+  "folder": "08 Muscle Lab Gym"
+ },
+ {
+  "id": "powercore",
+  "name": "Power Core Fitness 2.0",
+  "short": "Power Core Fitness",
+  "initials": "PC",
+  "tagline": "Fitness Chapter 2.0",
+  "color": "#be123c",
+  "side": "#1c0a10",
+  "phone": "0341 1884313",
+  "address": "R-1 G+2, Sector 10, North Karachi",
+  "folder": "09 Power Core Fitness 2.0"
+ },
+ {
+  "id": "nkgc",
+  "name": "North Karachi Gym Club",
+  "tagline": "Gym & Swimming Pool",
+  "color": "#dc2626",
+  "side": "#171717",
+  "phone": "0333 0415200",
+  "address": "Beside Sir Syed Police Station, Sector 11-C/1, North Karachi",
+  "logo": "logos/nkgc.png",
+  "folder": "10 North Karachi Gym Club"
+ }
+]
